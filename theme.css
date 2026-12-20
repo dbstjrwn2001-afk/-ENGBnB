@@ -1,0 +1,16 @@
+[data-testid=stSidebar]{background:#fff;border-right:1px solid #eee}
+.block-container{max-width:1100px;padding:3.8rem 4%}
+h1,h2,h3,p{letter-spacing:-.035em;word-break:keep-all}
+h1{font-size:1.85rem!important}
+[data-testid=stVerticalBlockBorderWrapper],[data-testid=stMetric]{border-radius:20px!important}
+[data-testid=stMetric]{background:#f7f8fa;padding:17px}
+button[kind]{border-radius:24px!important}
+[data-testid=stSidebar] button{justify-content:flex-start;padding-left:18px;border:0}
+.brand{color:#e34454;font:bold 26px system-ui;letter-spacing:-1.6px;margin-bottom:24px}
+.hero{background:linear-gradient(115deg,#fff2eb,#ffe6e9);border-radius:24px;padding:30px;margin:8px 0 12px;overflow:hidden}
+.hero small{color:#af3244;font:bold 12px system-ui;letter-spacing:2px}
+.hero h2{font-size:1.65rem;padding:12px 0}
+.hero svg{float:right;width:26%;max-width:195px}
+.token{display:inline-block;border-radius:13px;padding:10px 16px;margin:3px;text-align:center;color:#182137}
+.token small{display:block;font-size:12px}
+@media(max-width:600px){.hero{padding:18px}.hero svg{width:22%}.hero h2{font-size:1.25rem}.block-container{padding-top:4rem}}

@@ -1,0 +1,16 @@
+deepagents==0.7.53
+langchain-openai==1.8.11
+langsmith==0.18.0
+plotly==7.2.0
+pydantic==2.14.4
+python-dotenv==1.2.4
+streamlit==1.68.0
+supabase==2.34.3
+defusedxml==0.7.1
+openpyxl==3.1.5
+pandas==3.1.2
+pillow==13.0.0
+pypdf==7.4.2
+pypdfium2==5.15.2
+pytesseract==0.3.13
+httpx==0.28.1

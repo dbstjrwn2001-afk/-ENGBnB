@@ -1,0 +1,79 @@
+#문장의 기초
+1|8품사|명사·대명사·동사·형용사·부사·전치사·접속사·감탄사|단어를 쓰임에 따라 나눈 갈래예요. 사람이나 사물의 특징과 행동 방식을 표현할 때 구별해요.|형용사는 명사의 성질을, 부사는 동작의 방식을 나타낼 수 있어요.|한국어 ‘빠르게’를 옮길 때 항상 -ly를 붙이지 않아요. fast는 부사도 됩니다.|The train moves [fast].|fastly|기차가 빠르게 움직인다.|She speaks [quietly].|그녀는 조용히 말한다.
+1|문장 성분|주어 + 동사 + (목적어·보어) + (수식어)|문장에서 각 말이 맡는 역할이에요. 누가 무엇을 하는지부터 찾아요.|품사는 단어의 종류이고 성분은 문장 안에서 맡은 자리예요.|우리말과 달리 평서문에서 주어를 함부로 생략하지 않아요. 명령문은 예외예요.|[It] looks cold outside.| |밖이 추워 보인다.|[We] need more time.|우리는 시간이 더 필요하다.
+1|1형식|주어 + 자동사|대상 없이 끝나는 동작이에요. 일어난 일을 짧게 전해요.|3형식과 달리 목적어가 없고 장소나 시간은 덧붙일 수 있어요.|도착 장소는 arrive의 목적어가 아니에요. 작은 지점 앞에는 at을 써요.|They arrived [at] the gate.| |그들은 탑승구에 도착했다.|Our plane [landed] safely.|우리 비행기는 안전하게 착륙했다.
+1|2형식|주어 + 연결동사 + 주격보어|주어가 어떤 상태인지 설명해요. 감각이나 인상을 전할 때 유용해요.|look happy는 행복해 보인다는 뜻이고 look at은 대상을 봐요.|상태를 말하는 감각동사 뒤에는 보통 부사 대신 형용사를 써요.|The bread smells [good].|well|빵 냄새가 좋다.|The sky turned [pink].|하늘이 분홍색으로 변했다.
+1|3형식|주어 + 타동사 + 목적어|동작이 향하는 대상을 밝혀요. 무엇을 샀는지 말할 때 써요.|목적어는 주어와 다른 대상이지만 주격보어는 주어를 설명해요.|한국어 조사에 이끌려 discuss 뒤에 about을 쓰지 않아요.|We discussed [the budget].|about the budget|우리는 예산을 논의했다.|I bought [a notebook].|나는 공책을 샀다.
+2|4형식|주어 + 동사 + 받는 사람 + 주는 것|누가 누구에게 무엇을 주었는지 표현해요.|give me a pen은 give a pen to me로도 쓸 수 있어요.|사람을 먼저 두면 give 뒤에 to를 빼요. explain은 보통 내용 뒤에 to와 사람을 써요.|Lia gave [me] a ticket.|to me|리아가 나에게 표를 줬다.|Dad sent [us] a photo.|아빠가 우리에게 사진을 보냈다.
+2|5형식|주어 + 동사 + 목적어 + 목적격보어|어떤 행동으로 대상의 상태가 어떻게 되는지 말해요.|4형식은 두 대상을 나열하지만 여기서는 뒤의 말이 앞의 대상을 설명해요.|keep으로 상태를 유지한다는 뜻이면 형용사를 써요. 동작이 계속되면 -ing도 가능해요.|Keep the room [clean].|cleanly|방을 깨끗하게 유지해라.|The news made us [happy].|그 소식에 우리는 기뻤다.
+#명사
+1|가산명사와 복수형|a/an + 단수 또는 수 + 복수|하나씩 셀 수 있는 대상의 수를 밝혀요. 물건을 주문할 때 써요.|한국어에서는 숫자 뒤 명사가 그대로지만 영어에서는 복수 표시가 필요해요.|child처럼 모양이 바뀌는 복수형에는 s를 더하지 않아요.|Two [children] waved.|childs|아이 둘이 손을 흔들었다.|We need three [boxes].|상자 세 개가 필요하다.
+1|불가산명사|수량 + 단위 + of + 명사|덩어리나 정보처럼 단위 없이 세지 않는 말을 다뤄요. 양을 구체적으로 말할 때 단위를 써요.|a tip은 하나씩 세지만 advice는 보통 덩어리로 봐요.|정보가 여러 개여도 information에 s를 붙이지 않아요.|We need some [information].|informations|우리는 정보가 좀 필요하다.|I got a piece of [advice].|나는 조언 한 가지를 들었다.
+#대명사
+1|주격과 목적격|주격 + 동사 + 목적격|이미 나온 사람을 대신 가리켜요. 같은 이름을 반복하지 않을 때 써요.|she는 행동의 주체, her는 동작이나 전치사의 대상이에요.|전치사 뒤도 목적격이에요. 두 사람을 and로 이어도 같아요.|Come with [me].|I|나와 함께 가자.|I called [him].|나는 그에게 전화했다.
+2|소유대명사와 재귀대명사|소유한정사 + 명사 / 소유대명사 / -self|소유자를 밝히거나 행동이 자기에게 돌아옴을 표현해요.|my bag에서 bag까지 대신하면 mine이고 myself는 나 자신이에요.|소유대명사 뒤에 같은 명사를 다시 두지 않아요. 재귀형은 주어의 수에 맞춰요.|This coat is [mine].|my|이 코트는 내 것이다.|We introduced [ourselves].|우리는 각자 자기소개를 했다.
+#관사 및 한정사
+1|부정관사와 정관사|a/an + 단수 가산명사 / the + 특정 명사|새 대상을 소개하거나 서로 아는 대상을 가리켜요.|처음 보는 개는 a dog, 방금 말한 그 개는 the dog예요.|a와 an은 철자가 아닌 첫소리로 골라요. hour의 h는 소리가 없어요.|I waited for [an] hour.|a|나는 한 시간 기다렸다.|She bought [a] uniform.|그녀는 제복 한 벌을 샀다.
+2|수량 한정사|many + 가산 복수 / much + 불가산|양이나 개수를 묻고 설명해요.|a few는 몇 개, a little은 적은 양을 뜻해요.|시간의 양은 time, 횟수는 times로 구별해요.|How [much] time is left?|many|시간이 얼마나 남았니?|How [many] seats are free?|빈자리가 몇 개니?
+#동사
+1|be동사|I am / 단수 is / 복수·you are|신분이나 상태, 위치를 알려요. 소개할 때 많이 써요.|be는 상태를 연결하고 일반동사는 별도의 행동이나 상태를 나타내요.|한국어 형용사처럼 단독 서술하지 않아요. you는 한 명이어도 are예요.|You [are] kind.|is|너는 친절하다.|My keys [are] upstairs.|내 열쇠는 위층에 있다.
+1|일반동사|주어 + 동사원형 또는 3인칭 단수형|행동과 습관을 말해요. 일과를 설명할 때 써요.|현재의 he는 works, 복수 they는 work를 써요.|일반동사 앞에 습관적으로 be를 넣지 않아요. have의 3인칭 단수는 has예요.|He [works] here.|is work|그는 여기서 일한다.|Mina [has] a bike.|미나는 자전거가 있다.
+2|상태동사와 동작동사|상태는 단순형 / 진행 중인 동작은 be + -ing|생각·소유·지각 등 지속되는 상태와 움직이는 사건을 나눠요.|think가 의견이면 단순형, 고민 중인 동작이면 진행형도 가능해요.|‘알고 있다’를 직역해 know를 진행형으로 쓰지 않아요.|I [know] her address.|am knowing|나는 그녀의 주소를 안다.|He [owns] a bakery.|그는 빵집을 소유하고 있다.
+#시제
+1|현재|주어 + 현재형|반복되는 습관과 사실을 표현해요. 시간표에도 써요.|지금 한창인 동작은 보통 현재진행으로 말해요.|주어가 사람 이름 하나여도 3인칭 단수 어미를 붙여요.|Jun [washes] his car on Sundays.|wash|준은 일요일마다 세차한다.|The shop [opens] at nine.|가게는 아홉 시에 연다.
+1|과거|주어 + 과거형|이미 끝난 사건을 과거의 한때에 놓아요.|현재완료는 지금과의 연결을 강조하고 단순과거는 끝난 시점을 말할 수 있어요.|불규칙 동사에 ed를 더하지 않아요. 부정문은 did not 뒤에 원형이에요.|She [took] a taxi yesterday.|taked|그녀는 어제 택시를 탔다.|I [met] him last week.|나는 지난주에 그를 만났다.
+1|미래|will + 원형 / be going to + 원형|지금 결정한 일이나 앞서 세운 계획을 전해요.|즉석의 약속은 will, 이미 마음먹은 일은 going to가 어울려요.|will 뒤에는 주어가 단수라도 원형을 써요. 시간 부사절에는 보통 현재형이 와요.|He will [call] tonight.|calls|그는 오늘 밤 전화할 것이다.|We are going to [move] soon.|우리는 곧 이사할 예정이다.
+1|진행|am/is/are + 동사-ing|말하는 지금 진행 중이거나 당분간 이어지는 동작을 표현해요.|매일의 습관과 달리 일시적인 상황에 초점을 둬요.|우리말 ‘하는 중’에 해당하는 -ing만 두지 말고 be도 넣어요.|She [is reading] now.|reading|그녀는 지금 읽고 있다.|They [are waiting] outside.|그들은 밖에서 기다리고 있다.
+2|과거진행|was/were + 동사-ing|과거 한 시점에 진행 중이던 배경을 묘사해요.|끼어든 짧은 사건은 흔히 단순과거로 써요.|과거의 배경이므로 현재형 be를 쓰지 않아요.|I [was cooking] when he arrived.|am cooking|그가 도착했을 때 나는 요리 중이었다.|At noon we [were driving] home.|정오에 우리는 집으로 운전 중이었다.
+2|미래진행|will be + 동사-ing|미래의 특정 순간 한창 하고 있을 일을 상상해요.|단순미래가 사건 자체라면 미래진행은 그 안의 장면이에요.|will과 -ing 사이에 be가 필요해요.|At six I [will be flying] to Jeju.|will flying|여섯 시에 나는 제주로 날아가고 있을 것이다.|She [will be working] at noon.|그녀는 정오에 일하고 있을 것이다.
+2|완료|have/has + 과거분사|과거의 경험이나 결과가 지금까지 의미가 있을 때 써요.|정확히 끝난 시점을 밝히면 보통 단순과거를 골라요.|과거형과 과거분사가 다른 동사를 조심해요. go는 went와 gone이 달라요.|He has [gone] home.|went|그는 집에 가고 없다.|We have [seen] this film before.|우리는 전에 이 영화를 봤다.
+2|과거완료|had + 과거분사|과거 기준점보다 더 앞선 일을 알려요.|단순과거만 쓰면 순서가 불분명할 때 앞선 사건을 표시해요.|주어가 단수여도 had를 써요. 순서가 명백하면 단순과거도 가능해요.|The bus had [left] before I got there.|leave|도착하기 전에 버스가 떠나 버렸다.|By noon she [had finished] work.|정오까지 그녀는 일을 마친 상태였다.
+3|미래완료|will have + 과거분사|미래 기한까지 끝나 있을 일을 예상해요.|미래진행은 진행 장면, 미래완료는 기한까지의 결과예요.|will 뒤에는 has 대신 have를 써요.|She will [have] arrived by ten.|has|그녀는 열 시까지 도착해 있을 것이다.|By Friday we will have [built] the stage.|금요일까지 무대를 완성했을 것이다.
+2|현재완료진행|have/has been + 동사-ing|과거부터 지금까지 이어진 활동이나 막 끝난 활동의 흔적을 말해요.|완료형이 결과나 횟수에 집중한다면 완료진행은 과정과 기간을 강조해요.|시작점은 since, 기간은 for예요. know 같은 상태동사는 보통 완료형을 써요.|I have [been waiting] for an hour.|waiting|나는 한 시간째 기다리는 중이다.|It has been raining [since] dawn.|새벽부터 비가 오고 있다.
+3|과거완료진행|had been + 동사-ing|과거의 어느 때까지 계속된 활동을 돌아봐요.|과거진행은 한 장면을, 과거완료진행은 그때까지 쌓인 시간을 보여줘요.|been을 빠뜨리면 진행과 완료를 함께 나타낼 수 없어요.|We had [been hiking] for hours when it snowed.|hiking|눈이 왔을 때 우리는 몇 시간째 등산 중이었다.|She had been [running] before she fell.|그녀는 넘어지기 전까지 달리고 있었다.
+3|미래완료진행|will have been + 동사-ing|미래 시점까지 활동이 얼마나 이어질지 계산해요.|미래완료는 끝낸 양, 미래완료진행은 누적 시간을 강조해요.|조동사 뒤 have를 생략하지 않아요. 기간은 보통 for로 표시해요.|By May I will [have been teaching] here for a year.|been teaching|5월이면 여기서 가르친 지 1년이 된다.|By noon we will have been [walking] for hours.|정오가 되면 몇 시간째 걷는 셈이다.
+2|과거와 현재완료 비교|끝난 시간 + 과거 / 지금까지 + have·has + 과거분사|여행 날짜를 밝힐 때와 경험 유무를 물을 때 기준점을 달리해요.|last year는 끝난 시간이고 so far는 지금까지를 포함해요.|yesterday로 특정한 사건에 현재완료를 쓰지 않아요. today는 하루가 끝났는지에 따라 달라요.|I [visited] Rome last year.|have visited|나는 작년에 로마에 갔다.|I [have visited] Rome twice so far.|나는 지금까지 로마에 두 번 갔다.
+#조동사
+1|조동사|can/could/may + 동사원형|능력이나 허락, 가능성처럼 동작에 대한 태도를 더해요.|can은 능력이나 일상적 허락, could는 공손한 부탁에도 활용해요.|조동사 뒤에는 to나 3인칭 단수 s를 붙이지 않아요.|She can [dance].|dances|그녀는 춤을 출 수 있다.|Could you [help] me?|도와주시겠어요?
+2|의무와 금지|must / have to / should + 원형|규칙과 조언을 강도에 맞게 전달해요.|must not은 금지이고 do not have to는 할 필요가 없다는 뜻이에요.|should 뒤에 to를 붙이지 않아요. 과거의 의무는 had to로 말해요.|You should [rest].|to rest|너는 쉬는 게 좋겠다.|Visitors must [sign] in.|방문자는 서명해야 한다.
+3|과거에 대한 추측|must/might/cannot have + 과거분사|이미 일어난 일의 가능성을 추측해요.|must have는 강한 확신, might have는 약한 가능성을 보여요.|과거 사건이라도 조동사 뒤 have를 had로 바꾸지 않아요.|She might [have missed] the train.|had missed|그녀가 기차를 놓쳤을지도 모른다.|You must have [heard] the news.|소식을 들었음이 틀림없다.
+#형용사 및 부사
+1|형용사의 위치|형용사 + 명사 / 연결동사 + 형용사|사물의 색이나 성질을 설명해요.|일반 명사 앞에서 꾸미거나 보어 자리에서 상태를 밝혀요.|something 같은 부정대명사는 형용사가 뒤에 와요.|I need [something warm].|warm something|따뜻한 무언가가 필요하다.|This scarf feels [soft].|이 목도리는 부드럽게 느껴진다.
+1|빈도부사|주어 + 빈도부사 + 일반동사 / be + 빈도부사|습관이 얼마나 자주 반복되는지 말해요.|usually는 대체로 그렇고 sometimes는 가끔 그렇다는 뜻이에요.|never 자체에 부정 뜻이 있어 표준 영어에서는 not을 겹치지 않아요.|I [never] skip lunch.|do not never|나는 결코 점심을 거르지 않는다.|She is [usually] early.|그녀는 대개 일찍 온다.
+#비교 구문
+2|비교급과 원급|비교급 + than / as + 원급 + as|두 대상을 비교하거나 같은 정도임을 말해요.|짧은 형용사는 주로 -er, 긴 형용사는 주로 more를 써요.|둘을 한꺼번에 붙이지 않아요. good은 better로 변해요.|My bag is [lighter] than yours.|more lighter|내 가방이 네 것보다 가볍다.|This room is as [large] as mine.|이 방은 내 방만큼 크다.
+2|최상급|the + 최상급 + 범위|집단 안에서 가장 두드러지는 대상을 골라요.|둘을 직접 비교할 때는 보통 비교급을 써요.|one of the 최상급 뒤에는 여러 후보가 있으므로 복수명사가 와요.|It is one of the oldest [bridges] here.|bridge|그것은 이곳에서 가장 오래된 다리 중 하나다.|This is the [best] seat.|여기가 가장 좋은 자리다.
+#전치사
+1|전치사|at + 지점 / on + 표면 / in + 내부|사물이 어디 있는지 관계를 표시해요.|at은 지점으로 보고 in은 경계 안으로 봐요.|장소 앞에 전치사를 무조건 붙이지 않아요. home은 go 뒤에 부사로도 써요.|I went [home] early.|to home|나는 일찍 귀가했다.|The keys are [in] the drawer.|열쇠는 서랍 안에 있다.
+1|시간 전치사|at + 시각 / on + 날짜 / in + 월·연도|약속 시기나 날짜를 분명하게 알려요.|in the morning이라도 특정 요일 아침은 on Monday morning이에요.|next, last, this가 붙은 시간 표현 앞은 보통 전치사를 생략해요.|We met [on] Friday.|in|우리는 금요일에 만났다.|The show starts [at] seven.|공연은 일곱 시에 시작한다.
+#접속사
+1|접속사|A + and/but/or + B|대등한 단어와 구, 절을 더하거나 대조하고 선택해요.|and는 추가, but은 대조, or는 선택을 표현해요.|같은 역할로 나열할 때 문법 형태를 맞춰요.|I enjoy cooking and [reading].|read|나는 요리와 독서를 즐긴다.|Would you like tea [or] coffee?|차와 커피 중 어느 것을 드릴까요?
+2|이유와 양보의 절|because/although + 주어 + 동사|주장에 이유나 예상 밖의 조건을 붙여요.|because 뒤에는 절, because of 뒤에는 명사구가 와요.|한 문장에 although와 but을 짝으로 겹쳐 쓰지 않아요.|Although it rained, [we] played.|but we|비가 왔지만 우리는 놀았다.|We stayed home [because of] the storm.|폭풍 때문에 집에 머물렀다.
+#의문문 및 부정문
+1|의문문|Be + 주어? / Do·Does + 주어 + 원형?|상대에게 사실이나 습관을 확인해요.|be는 직접 앞으로 가지만 일반동사는 do의 도움을 받아요.|does가 이미 수를 나타내므로 본동사는 원형이에요. 주어를 묻는 who는 예외예요.|Does he [drive]?|drives|그는 운전하니?|[Are] you ready?|준비됐니?
+1|부정문|be + not / do·does·did + not + 원형|상태나 사건을 부정해요.|조동사가 있으면 그 뒤에 not을 놓고 do를 더하지 않아요.|과거 표시는 did에만 해요. be 부정문에 do를 넣지 않아요.|We did not [go].|went|우리는 가지 않았다.|She [is not] afraid.|그녀는 두려워하지 않는다.
+2|간접의문문|의문사 + 주어 + 동사|질문을 다른 문장 안에 넣어 정중하게 물어요.|직접 질문은 Where is it?이지만 안쪽 절은 평서문 순서예요.|의문사가 없는 질문에는 if 또는 whether를 넣어요.|Do you know where [he lives]?|does he live|그가 어디 사는지 아니?|I wonder [whether] she agreed.|그녀가 동의했는지 궁금하다.
+#준동사
+2|to부정사|to + 동사원형|계획이나 목적을 나타내고 명사처럼 행동을 가리켜요.|want는 앞으로 원하는 일을 to로 연결하고 enjoy는 활동을 -ing로 받아요.|전치사 to와 구별해요. look forward to 뒤에는 명사나 -ing가 와요.|I hope [to study] abroad.|studying|나는 유학하기를 바란다.|She came [to help] us.|그녀는 우리를 돕기 위해 왔다.
+2|동명사|동사-ing + 단수 동사 / 전치사 + 동사-ing|활동을 하나의 대상으로 삼아 취미나 습관을 설명해요.|stop working은 일을 멈춤, stop to work는 일하기 위해 다른 행동을 멈춤이에요.|전치사 뒤에 동작을 넣을 때 동사원형을 그대로 두지 않아요.|He is good at [drawing].|draw|그는 그림을 잘 그린다.|[Swimming] helps me relax.|수영은 내가 긴장을 푸는 데 도움이 된다.
+2|현재분사와 과거분사|명사 + -ing / 과거분사|대상이 직접 하는 일이나 대상이 겪은 일을 짧게 꾸며요.|boring은 지루함을 유발하고 bored는 지루함을 느껴요.|사람과 사물로만 구별하지 말고 감정의 원인과 경험자를 보세요.|I felt [bored] during the talk.|boring|나는 강연 중 지루했다.|The [broken] window needs repair.|깨진 창문을 고쳐야 한다.
+#관계사
+2|관계사|선행사 + who/which/that + 불완전한 절|앞에 나온 사람이나 사물을 뒤에서 설명해요.|사람은 who, 사물은 which가 흔하고 제한적 설명에서는 that도 가능해요.|관계사가 맡은 자리를 대명사로 또 채우지 않아요. 주격은 보통 생략할 수 없어요.|I know the artist who [painted] this.|she painted|이것을 그린 화가를 안다.|The book [that] I ordered arrived.|주문한 책이 왔다.
+2|관계부사|장소 + where / 때 + when + 완전한 절|장소나 시간에 그곳에서 있었던 일을 덧붙여요.|where는 장소 부사 역할이고 which는 명사 자리를 채워요.|visit은 목적어를 받아요. 장소 명사가 앞에 있어도 목적어가 비면 which가 가능해요.|This is the town [where] I grew up.|which|여기가 내가 자란 동네다.|I remember the day [when] we met.|우리가 만난 날을 기억한다.
+#능동태 및 수동태
+2|기본 수동태|대상 + be + 과거분사 + (by 행위자)|행위자보다 결과나 영향을 받은 대상이 중요할 때 써요.|능동태 목적어가 수동태 주어가 되고 시제는 be에 표시해요.|과거분사만 두지 말고 be를 넣어요. happen처럼 목적어가 없는 동사는 보통 수동태가 없어요.|The bridge was [built] in May.|build|다리는 5월에 건설됐다.|The room [is cleaned] daily.|방은 매일 청소된다.
+3|조동사와 완료 수동태|조동사 + be + 과거분사 / have been + 과거분사|규정이나 이미 처리된 결과를 대상 중심으로 말해요.|must be done은 필요성, has been done은 완료된 상태를 보여요.|have 뒤에는 be 원형이 아니라 been이 필요해요.|The date has [been changed].|be changed|날짜가 변경됐다.|Tickets must [be shown] here.|여기서 표를 제시해야 한다.
+#조건문 및 가정법
+2|사실과 미래 조건|if + 현재, 현재 또는 will + 원형|반복되는 법칙이나 실제 가능한 조건을 표현해요.|늘 일어나는 결과는 현재형, 이번에 생길 결과는 미래 표현을 써요.|단순한 미래 조건을 나타내는 if절에는 보통 will을 쓰지 않아요.|If it [rains] tomorrow, we will stay in.|will rain|내일 비가 오면 집에 있을 것이다.|If water freezes, it [expands].|물은 얼면 팽창한다.
+2|가정법 과거|if + 과거형, would + 원형|현재 사실과 다르거나 가능성이 낮은 상황을 상상해요.|여기서 과거형은 지난 시간이 아니라 현실과의 거리를 나타내요.|격식 있는 가정에서 I와 함께 were를 써요. 일반 조건절에 would를 넣지 않아요.|If I [had] wings, I would fly.|would have|날개가 있다면 날 텐데.|If I [were] you, I would wait.|내가 너라면 기다리겠다.
+3|가정법 과거완료|if + had + 과거분사, would have + 과거분사|이미 끝난 일을 다르게 상상하며 후회나 아쉬움을 말해요.|가정법 과거는 현재의 상상이고 과거완료는 되돌릴 수 없는 과거의 상상이에요.|결과절의 have 뒤에는 과거분사를 넣어요. 현재의 결과라면 혼합형도 가능해요.|If we had left early, we would have [caught] it.|catch|일찍 출발했더라면 그것을 잡았을 것이다.|If I had [known], I would have called.|알았더라면 전화했을 것이다.
+#특수 동사 구문
+2|사역동사|make/let/have + 사람 + 원형|다른 사람에게 일을 시키거나 허락해요.|make는 강제, let은 허락, get은 보통 사람 뒤에 to부정사를 써요.|능동 make 뒤에는 원형이지만 수동 be made 뒤에는 to가 돌아와요.|They made me [wait].|to wait|그들은 나를 기다리게 했다.|She let us [leave].|그녀는 우리가 떠나도록 허락했다.
+2|지각동사|see/hear + 목적어 + 원형 또는 -ing|직접 보거나 들은 사건을 말해요.|원형은 사건 전체, -ing는 진행 중인 순간에 초점을 둬요.|능동 지각동사 뒤의 원형에 to를 붙이지 않아요. 수동 의미라면 과거분사도 와요.|I saw him [cross] the street.|to cross|그가 길을 건너는 것을 봤다.|We heard birds [singing].|우리는 새들이 노래하는 소리를 들었다.
+#화법 및 일치
+2|간접화법|said (that) + 절 / told + 사람 + 절|다른 사람의 말을 내 관점에서 전달해요.|직접 인용과 달리 대명사와 시점을 전달 상황에 맞춰 바꿔요.|say 뒤에 듣는 사람을 바로 쓰지 않아요. 아직 참인 사실은 시제를 유지할 수 있어요.|He [told] me he was busy.|said|그는 내게 바쁘다고 했다.|She said she [would] call later.|그녀는 나중에 전화하겠다고 했다.
+2|주어와 동사의 수 일치|주어의 중심 명사 + 수에 맞는 동사|긴 주어에서 실제 주체를 찾아 동사 형태를 골라요.|바로 앞 명사가 아니라 주어의 중심이 단수인지 확인해요.|each와 everyone은 여러 사람을 떠올려도 보통 단수 취급해요.|Each of the bags [is] heavy.|are|가방 하나하나가 무겁다.|The color of the walls [is] unusual.|벽 색깔이 특이하다.
+#심화 문장 구조
+3|부정어 도치|부정 표현 + 조동사 + 주어 + 본동사|드물거나 전례 없는 일을 문장 앞에서 강조해요.|보통 어순에서는 주어 뒤에 never가 오지만 앞으로 보내면 주어와 조동사가 바뀌어요.|조동사가 없는 단순시제는 do를 활용해요. 부정어 자체가 주어면 이 규칙을 적용하지 않아요.|Never [have I] seen such snow.|I have|이런 눈은 본 적이 없다.|Rarely [does she] complain.|그녀는 좀처럼 불평하지 않는다.
+3|분사구문|분사구, 주어 + 동사|두 사건의 시간·이유·배경을 간결하게 연결해요.|접속사절과 달리 보통 분사구의 주어를 따로 쓰지 않아요.|생략된 주어와 주절 주어가 같은지 확인해요. 수동 의미는 과거분사를 써요.|[Written] in plain English, the guide is easy to read.|Writing|쉬운 영어로 쓰인 안내서는 읽기 쉽다.|[Walking] home, I saw a fox.|집으로 걷다가 여우를 봤다.
+3|강조 구문|It is/was + 강조할 부분 + that/who + 나머지|누구였는지 또는 언제였는지 특정 정보를 두드러지게 말해요.|일반문과 사실은 같지만 상대의 오해를 바로잡을 때 유용해요.|강조한 성분을 뒤 절에서 다시 반복하지 않아요. 사람은 who도 가능해요.|It was Mina who [called] me.|she called|나에게 전화한 사람은 바로 미나다.|It was [yesterday] that he left.|그가 떠난 것은 바로 어제였다.
