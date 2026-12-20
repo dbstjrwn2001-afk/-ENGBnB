@@ -455,8 +455,8 @@ def generate(db, lib):
 def choose(lib, key):
     if not lib.books:
         st.info("저장된 단어장이 없어요.")
-        if btn("단어 학습 시작"):
-            nav(2)
+        if btn("내 단어장 열기"):
+            nav(0)
         st.stop()
     if "pick" in s:
         selected = s.pop("pick")
@@ -472,7 +472,12 @@ def choose(lib, key):
 
 
 def shelf(db, lib, profile, events):
-    if btn("목적별 AI 단어장 만들기", primary=True):
+    a, b, c = st.columns(3)
+    if a.button("파일로 단어장 만들기", type="primary", width="stretch"):
+        nav(3)
+    if b.button("직접 단어장 만들기", width="stretch"):
+        nav(1)
+    if c.button("AI 단어장 생성", width="stretch"):
         s.pop("category_choice", None)
         nav(2)
     cat = st.selectbox(
@@ -489,6 +494,10 @@ def shelf(db, lib, profile, events):
             st.write(
                 f"전체 {total}  ·  응답 {studied}  ·  미학습 {total - studied}  ·  오답 {wrong}  ·  시험 {len(tests)}회"
             )
+            if tests:
+                st.caption(
+                    f"최근 시험 {v.summary(tests[-1])['점수']}점 · {tests[-1]['time'][:10]}"
+                )
             st.progress(studied / total)
             a, c, d = st.columns(3)
             if a.button("단어 보기", key="view" + bid):
@@ -911,7 +920,7 @@ def render(store, page, profile):
                 if stats
                 else "단어 학습 시작"
             ):
-                nav(4 if stats or s.get("exam") else 2)
+                nav(4 if stats or s.get("exam") else 0)
         return
     if s.get("submit_test"):
         t = s.exam

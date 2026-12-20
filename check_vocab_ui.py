@@ -21,7 +21,11 @@ def click(name):
 
 
 def page(n):
-    at.sidebar.button[([*range(12), 14, 12, 16, 17, 18]).index(n)].click().run()
+    at.sidebar.button[
+        [0, 4, 5, 6, 7, 9, 2, 3, 8, 12, 16, 17, 18, 10, 11].index(12 if n == 14 else n)
+    ].click().run()
+    if n == 14:
+        click("AI 단어장 생성")
     check()
 
 

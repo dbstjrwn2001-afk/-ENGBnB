@@ -107,12 +107,17 @@ icons = [
     "bar_chart",
     "settings",
 ]
+import writing_ui as wu
+import writing as w
 import vocab_ui
 import grammar_ui as gui
 import grammar as grammar
 
 pages.extend(vocab_ui.PAGES)
 icons.extend(vocab_ui.ICONS)
+pages[0] = "홈"
+pages[8] = "영작 오답노트"
+pages[9] = "오늘의 추천 학습"
 i = s.setdefault("page", 0)
 
 
@@ -130,10 +135,12 @@ def button(label, key=None, primary=False):
 
 with st.sidebar:
     st.html('<div class="brand">◒ ENGBnB</div>')
-    for j in [*range(12), 14, 12, 16, 17, 18]:
+    for j in [0, 4, 5, 6, 7, 9, 2, 3, 8, 12, 16, 17, 18, 10, 11]:
         name = pages[j]
-        if j in [2, 8, 11, 14]:
+        if j in (4, 9, 12, 10):
             st.divider()
+            if j != 10:
+                st.caption({4: "영작 학습", 9: "AI 맞춤 학습", 12: "단어 학습"}[j])
         if st.button(
             name,
             icon=f":material/{icons[j]}:",
@@ -144,18 +151,14 @@ with st.sidebar:
                 s.pop("category_choice", None)
             go_to(j)
     st.caption(
-        ("Supabase" if url else "SQLite · 세션 데모")
-        + "  /  "
-        + ("AI 연결 설정됨" if coach.live() else "기본 코치 · 규칙 데모")
+        ("Supabase" if url else "SQLite · 세션 데모") + "  /  " + vocab_ui.llm.label()
     )
 st.caption(
-    f"ENGBnB   /   {P['level']}   /   "
+    f"ENGBnB 2.0   /   설정 {P['level']}   /   "
     + (
         vocab_ui.llm.label()
-        if i in (2, 4, 14)
-        else "AI 모드"
-        if coach.live()
-        else "데모 모드 · 실제 AI 분석 없음"
+        if vocab_ui.llm.enabled()
+        else "예문 데모 · 실제 AI 분석 없음"
     )
 )
 st.title(pages[i] if i else f"{P['name']}님, 오늘도 한 문장씩!")
@@ -224,7 +227,17 @@ def practice(q, kind, ref="", token=""):
     if button("채점하기", "b" + code, True) and a.strip():
         ok = norm(a) == norm(q["answer"])
         r = None
-        if q["mode"] == "자유" or (coach.live() and q["mode"] == "번역" and not ok):
+        if kind == "영작" and q["mode"] in ["번역", "배열"] and vocab_ui.llm.enabled():
+            if not ok and q["mode"] == "번역":
+                ok, _ = safe(grammar.grade, dict(q, mode="영작"), a)
+            if not any(
+                e.get("q") == q and w.norm(e["response"]) == w.norm(a) for e in tries
+            ):
+                safe(w.submit, db, a, "문제 영작")
+            else:
+                st.info("이미 제출한 답변이에요.")
+                return
+        elif q["mode"] == "자유" or (coach.live() and q["mode"] == "번역" and not ok):
             r = safe(coach.analyze, a, P, q)
             ok = r["correct"]
             if q["mode"] == "자유":
@@ -253,6 +266,20 @@ def practice(q, kind, ref="", token=""):
         st.write(q["why"])
         if e["report"]:
             report(e["report"])
+        if kind == "영작" and e["response"] and q["mode"] in ("번역", "배열"):
+            entry = next(
+                (
+                    x
+                    for x in w.writings(E)
+                    if x["id"] == "writing-" + w.fingerprint(e["response"])
+                ),
+                None,
+            )
+            if entry:
+                st.write("내 문장 교정 · " + entry["corrected"])
+                st.write(entry["reason"])
+                if button("스토리로 확장"):
+                    go_to(6, story_seed=entry["corrected"])
         x = sample(q["en"])
         if x:
             display(x)
@@ -264,10 +291,19 @@ def practice(q, kind, ref="", token=""):
 if i in [0, 10]:
     if i == 0:
         st.html(
-            f"""<div class="hero"><svg viewBox="0 0 200 140"><ellipse cx="103" cy="121" rx="77" ry="9" fill="#f4c7c4"/><g transform="rotate(-10 90 70)"><rect x="22" y="28" width="146" height="91" rx="12" fill="#df4858"/><path fill="white" d="M29 21Q60 12 95 32Q123 12 161 21V103Q124 96 95 111Q62 96 29 103Z"/><path stroke="#ffc1b4" stroke-width="4" fill="none" d="M95 32V111M42 45L81 50M42 60L81 65M42 75L65 78"/></g><circle cx="148" cy="36" r="29" fill="#ff755e"/><path stroke="white" stroke-width="6" fill="none" d="M135 36l9 8 17-19"/></svg><small>DAILY ENGLISH</small><h2>오늘의 연습 · {next_t}</h2>{L[next_t]["en"]}</div>"""
+            '<div class="hero"><small>ENGBnB　/　WRITING LAB</small><h2>내가 쓴 영어가 나의 교재가 된다</h2>오늘 있었던 일을 한 문장으로 시작해 보세요.</div>'
         )
-        if button("오늘의 문법 시작하기", primary=True):
-            go_to(2, topic=next_t)
+        left, right = st.columns(2)
+        if left.button("내 문장 분석하기", type="primary", width="stretch"):
+            go_to(4)
+        if right.button("학습 자료 가져오기", width="stretch"):
+            go_to(15)
+        st.subheader("오늘의 추천 학습")
+        wu.recommendations(db, E, go_to, True)
+        st.caption("내 영작 수준 · " + w.level(E))
+    else:
+        wu.report(E)
+    st.subheader("연습 문제 기록")
     for c, (label, value) in zip(
         st.columns(3),
         [
@@ -280,11 +316,11 @@ if i in [0, 10]:
         ],
     ):
         c.metric(label, value)
-    st.progress(len(scores) / len(grammar.UNITS))
-    if not scores and button("기초 수준 진단 시작"):
+    st.progress(min(1.0, len(scores) / len(grammar.UNITS)))
+    if not scores and button("선택 진단 풀기"):
         go_to(1)
     if logs:
-        st.subheader("코치의 한마디")
+        st.subheader("기존 연습 코치 · " + logs[-1].get("source", "기록"))
         st.write(logs[-1]["reason"])
         if button("제안 및 실행 기록 보기"):
             go_to(9)
@@ -304,8 +340,8 @@ if i in [0, 10]:
             + ", ".join(t for t in scores if pct(t) < 80)
         )
     else:
-        st.info("수준 진단을 마치면 이해도가 표시돼요.")
-    st.write("학습 순서  ·  " + " → ".join(road[:6]))
+        st.info("문제를 풀면 단원별 정답률이 표시돼요.")
+    st.write("추천 순서  ·  " + " → ".join(road[:6]))
     st.subheader("최근 활동")
     for e in [v for v in E if v["kind"] not in ["코치", "접수"]][-8:][::-1]:
         st.write(
@@ -350,6 +386,8 @@ elif i == 1:
 elif i == 2:
     gui.render(save, coach_event, scores)
 elif i == 3:
+    wu.tree(E, scores, go_to)
+    st.subheader("기초 개념 연결도")
     fig = go.Figure()
     coords = {}
     for n, t in enumerate(TOP):
@@ -392,19 +430,30 @@ elif i == 3:
     )
 elif i == 4:
     if vocab_ui.llm.enabled():
-        import sentence_ai
 
-        sentence_ai.render(P["level"], show_words)
+        safe(wu.form, db, E, go_to, show_words)
+        if button("선택 진단 풀기"):
+            go_to(1)
     else:
         inputs()
         text = st.text_input("영어 문장", "I go home yesterday.")
         if button("구조 분석", primary=True) and text.strip():
             report(safe(coach.analyze, text, P))
 elif i == 5:
-    inputs()
-    t = st.selectbox("연습 개념", TOP, index=TOP.index(next_t))
-    mode = st.radio("유형", ["번역", "배열", "빈칸", "자유"], horizontal=True)
-    if not coach.live():
+    if not vocab_ui.llm.enabled():
+        inputs()
+    if "writing_topic" in s:
+        t = s.pop("writing_topic")
+        if t in TOP:
+            s["exercise_topic"] = t
+            s["exercise_mode"] = "번역"
+        else:
+            s["exercise_mode"] = "자유"
+    t = st.selectbox("연습 개념", TOP, index=TOP.index(next_t), key="exercise_topic")
+    mode = st.radio(
+        "유형", ["번역", "배열", "빈칸", "자유"], horizontal=True, key="exercise_mode"
+    )
+    if not vocab_ui.llm.enabled():
         st.caption(
             "데모는 예문 일치로 채점해요. 다른 올바른 표현도 오답이 될 수 있어요."
         )
@@ -415,9 +464,16 @@ elif i == 5:
             s.q["prompt"] = "자유롭게 영어 한 문장을 써 보세요."
     if coach.live() and mode == "번역" and button("내 수준에 맞는 새 문제"):
         s.q = safe(coach.generate, t, P)
-    practice(s.q, "영작")
+    if mode == "자유" and vocab_ui.llm.enabled():
+        safe(wu.form, db, E, go_to, show_words, True)
+    else:
+        practice(s.q, "영작")
 elif i == 6:
-    inputs()
+    if not vocab_ui.llm.enabled():
+        inputs()
+    if "story_seed" in s:
+        s.pending_story = ""
+        s["body"] = s.pop("story_seed")
     if "pending_story" in s:
         s.editor = s.pop("pending_story")
     sid = st.selectbox(
@@ -442,7 +498,9 @@ elif i == 6:
     title = st.text_input("주제", old.get("title", "나의 하루"), key="title" + sid)
     body = st.text_area(
         "영어 이야기",
-        old.get("body", "I go home yesterday. I am tired."),
+        old.get(
+            "body", "" if vocab_ui.llm.enabled() else "I go home yesterday. I am tired."
+        ),
         height=170,
         key="body" + sid,
     )
@@ -474,12 +532,21 @@ elif i == 6:
                 exercise=None,
             )
         else:
-            r = safe(coach.analyze, body, P)
+            if vocab_ui.llm.enabled():
+                with st.spinner("문장별로 교정하고 학습 이력을 검토하고 있어요."):
+                    r = safe(w.story, db, body)
+                if coach.live():
+                    summary = safe(coach.analyze, body, P)
+                    r.update({k: v for k, v in summary.items() if k != "sentences"})
+            else:
+                r = safe(coach.analyze, body, P)
             coach_event(
                 save(
                     "스토리",
                     report=r,
-                    source="AI" if coach.live() else "예문 데모",
+                    source=vocab_ui.llm.label()
+                    if vocab_ui.llm.enabled()
+                    else "예문 데모",
                     **args,
                 )
             )
@@ -501,8 +568,11 @@ elif i == 7:
         if v.get("report"):
             tracks[k + "+"] = v["report"]["sentences"]
             names[k + "+"] = v["title"] + " · 교정본"
-            for z, w in zip(tracks[k], tracks[k + "+"]):
-                z["translation"] = w["translation"]
+            for z, translation_row in zip(tracks[k], tracks[k + "+"]):
+                z["translation"] = translation_row["translation"]
+    for e in reversed(w.writings(E)):
+        tracks[e["id"]] = [e]
+        names[e["id"]] = "교정문 · " + e["corrected"][:45]
     if s.get("track") not in tracks:
         s.track = "기본 예문"
     k = st.selectbox("자료", list(tracks), format_func=names.get, key="track")
@@ -544,6 +614,11 @@ elif i == 7:
         " ".join(row["corrected"] for row in rows), k, names[k], n, E, save, show
     )
 elif i == 8:
+    for e in reversed(w.writings(E)):
+        if e["assess"] and e["errors"]:
+            with st.expander(" · ".join(e["errors"]) + " / " + e["original"][:55]):
+                safe(wu.retry, db, E, e, "review" + e["id"] + e["errors"][0])
+    st.subheader("연습 문제 오답")
     category = st.selectbox("개념", ["전체"] + list(grammar.UNITS))
     typ = st.selectbox(
         "오답 유형", ["전체", "빈칸", "번역", "배열", "자유"] + grammar.MODES
@@ -618,6 +693,8 @@ elif i == 8:
             if s.get("related", [None])[0] == k:
                 practice(s.related[1], "유사 문제", token=k)
 elif i == 9:
+    safe(wu.recommendations, db, E, go_to)
+    st.subheader("기존 학습 코치 기록")
     if not logs:
         st.info(
             "영작을 제출하면 코치 기록이 쌓여요. 설정에서 예시를 불러올 수도 있어요."
@@ -663,6 +740,8 @@ elif i == 9:
             with st.expander("판단 및 도구 기록"):
                 st.json({a: b for a, b in e.items() if a != "exercise"})
 elif i == 11:
+    if button("선택 진단 풀기"):
+        go_to(1)
     with st.form("profile"):
         name = st.text_input("이름", P["name"])
         goal = st.text_input("학습 목표", P["goal"])
@@ -670,10 +749,14 @@ elif i == 11:
         level = st.selectbox("수준", levels, index=levels.index(P["level"]))
         style = st.text_input("선호 학습 방식", P["style"])
         if st.form_submit_button("프로필 저장"):
-            save(
+            setting = save(
                 "설정",
                 profile={"name": name, "goal": goal, "level": level, "style": style},
             )
+            if vocab_ui.llm.enabled() and (
+                goal != P["goal"] or style != P["style"] or level != P["level"]
+            ):
+                safe(w.refresh, db, setting)
             go_to(11, notice="저장했어요.")
     if not url:
         st.caption("새 세션에서는 별도 학습 공간이 생성됩니다.")

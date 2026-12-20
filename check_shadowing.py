@@ -12,7 +12,7 @@ assert compare("I like books", "I like tea")["changed"] == [("books", "tea")]
 assert not compare("I like books", "books like I")["passed"]
 assert not compare("I like books", "I like books books books")["passed"]
 at = AppTest.from_file("app.py", default_timeout=40).run()
-at.sidebar.button[7].click().run()
+at.sidebar.button[4].click().run()
 db = Store(at.session_state.owner)
 
 

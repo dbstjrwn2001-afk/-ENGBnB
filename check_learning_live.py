@@ -35,7 +35,8 @@ def pick(label, value):
     check()
 
 
-click("단어 학습")
+click("내 단어장")
+click("AI 단어장 생성")
 click("여행 영어 선택")
 pick("세부 학습 주제", "공항")
 pick("단어 유형", "명사")
@@ -88,7 +89,7 @@ click("채점하기")
 widget("text_input", "내 답변").input(qs[1]["answer"]).run()
 [b for b in at.button if b.label == "채점하기"][1].click().run()
 check()
-click("오답노트")
+click("영작 오답노트")
 widget("radio", "답 선택").set_value(qs[0]["answer"]).run()
 click("채점하기")
 events = Store(at.session_state.owner).read()
