@@ -95,7 +95,7 @@ passport 여권
 
 ### 파일 및 AI
 - CSV와 엑셀은 시작 행, 헤더 여부와 영어·한국어·그룹 열을 선택한다. 엑셀은 한 번에 한 시트를 가져온다. TXT와 PDF는 한 줄에 한 쌍인 자료가 가장 잘 인식된다. 최대 15MB, PDF 100쪽. 복잡한 다단 표와 페이지 경계의 행은 편집 표에서 원문과 대조한다. 추출기는 LLM으로 누락된 단어나 뜻을 생성하지 않는다.
-- 이미지 PDF용 선택적 OCR은 운영체제의 Tesseract와 eng, kor 언어 데이터가 필요하다. Windows에서는 tesseract가 PATH에 있고 tesseract --list-langs에 두 언어가 표시되는지 확인한다. Community Cloud용 시스템 패키지는 packages.txt에 명시했다.
+- 이미지 PDF는 OCR이 기본으로 켜져 있다. Windows에서는 의존성 설치 후 python setup_ocr.py를 실행하면 tesserocr가 사용할 한·영 데이터를 .local-llm/tessdata에 설치한다. 시스템 Tesseract를 사용하는 경우 eng, kor 언어 데이터가 필요하다. 인식 확인 및 누락 후보 목록을 원본과 비교하고 저장한다. Community Cloud용 시스템 패키지는 packages.txt에 명시했다.
 - OPENAI_API_KEY 설정 시 AI 단어장 생성, 주관식 의미 채점, Deep Agents 추천을 사용할 수 있다. 생성에서 기존 단어 제외 시 현재 단어장의 영어 목록이, AI 채점에서 등록 답안과 불일치 시 문제와 답변이 전송된다. API 오류는 확인 필요로 남긴다. 단어장 생성은 1~100개로 제한하며 실제 유효 개수는 달라질 수 있다.
 - 내 단어장 → 단어 보기 → 개인 복습 추천에서 요청할 때만 Deep Agents가 동작한다. 프로필과 현재 단어장, 최근 시험 이력과 반복 오답 정보를 활용한다. 조회 도구는 영역별 최대 100건을 전달한다. 수락한 복습 추천은 단어 시험에서 직접 선택한다. 새 주제 수락은 생성 설정으로만 연결한다. 기존 LangSmith 설정을 공유하며 실행 메타데이터에 이벤트 ID를 넣는다.
 

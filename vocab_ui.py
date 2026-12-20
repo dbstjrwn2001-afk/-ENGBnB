@@ -102,7 +102,9 @@ def review(db, page, lib):
     st.divider()
     st.subheader("미리보기 · 저장 전 검토")
     if draft["miss"]:
-        with st.expander(f"인식하지 못한 데이터 {len(draft['miss'])}건", expanded=True):
+        with st.expander(
+            f"인식 확인 및 누락 후보 {len(draft['miss'])}건", expanded=False
+        ):
             st.text("\n".join(draft["miss"]))
     token = draft["token"]
     name = st.text_input("단어장 이름", draft["name"], key="name" + token)
@@ -246,14 +248,23 @@ def import_file(db, lib):
                 launch_editor(3, words, "파일", name, miss)
         else:
             ocr = ext == "pdf" and st.checkbox(
-                "한글 미인식 페이지 OCR 시도 · Tesseract 필요"
+                "이미지 페이지 자동 인식 (한글·영어 OCR)", value=True
             )
             if btn("텍스트 추출"):
+                bar = st.empty()
                 text, issues = (
-                    call(files.pdf_text, data, ocr)
+                    call(
+                        files.pdf_text,
+                        data,
+                        ocr,
+                        lambda i, n: bar.progress(
+                            i / n, text=f"PDF 읽는 중 · {i}/{n}쪽"
+                        ),
+                    )
                     if ext == "pdf"
                     else (call(files.decode, data), [])
                 )
+                bar.empty()
                 words, miss = files.parse(text)
                 launch_editor(3, words, "파일", name, issues + miss)
     review(db, 3, lib)

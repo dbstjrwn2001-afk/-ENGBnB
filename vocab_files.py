@@ -148,7 +148,7 @@ def parse(text, group=""):
         if not line:
             continue
         if group_line(line):
-            group = line
+            group = line.strip("[]")
             continue
         line = re.sub(r"^\d+[.)]?\s+", "", line)
         m = re.match(r"^((?:day|unit|chapter|lesson)\s*\d+)[,|\t ]+(.+)$", line, re.I)
@@ -159,6 +159,13 @@ def parse(text, group=""):
             line,
             maxsplit=1,
         )
+        bilingual = re.split(r"\s+(?=\(?[가-힣]|\d+\+\d+ )", line, maxsplit=1)
+        if (
+            len(bilingual) == 2
+            and not re.search("[가-힣]", bilingual[0])
+            and not bilingual[0].endswith((",", ":", ";", "|", "-", "="))
+        ):
+            parts = bilingual
         if (
             len(parts) != 2
             or not re.search("[a-zA-Z]", parts[0])
@@ -170,33 +177,46 @@ def parse(text, group=""):
     return words, miss
 
 
-def pdf_text(data, ocr=False):
+def pdf_text(data, ocr=False, progress=None):
     from pypdf import PdfReader
+    from contextlib import ExitStack
 
     reader = PdfReader(io.BytesIO(data))
     if len(reader.pages) > 100:
         raise ValueError("PDF는 100쪽씩 나눠 주세요.")
     lines = []
     miss = []
-    for i, page in enumerate(reader.pages):
-        text = page.extract_text() or ""
-        if not re.search("[가-힣]", text) and ocr:
-            try:
-                import pypdfium2 as pdfium
-                import pytesseract
+    with ExitStack() as stack:
+        ready = False
+        for i, page in enumerate(reader.pages):
+            if progress:
+                progress(i + 1, len(reader.pages))
+            text = page.extract_text() or ""
+            if not re.search("[가-힣]", text) and ocr:
+                import vocab_ocr
 
-                if "kor" not in pytesseract.get_languages():
-                    raise ValueError
-                with pdfium.PdfDocument(data) as doc:
-                    p = doc[i]
-                    image = p.render(scale=min(3, 3000 / max(p.get_size()))).to_pil()
-                    text = (
-                        pytesseract.image_to_string(image, lang="eng+kor", timeout=25)
-                        or text
-                    )
-            except Exception:
-                miss.append(f"{i + 1}쪽 OCR 실패 · Tesseract 및 kor/eng 설치 확인")
-        if not re.search("[가-힣]", text):
-            miss.append(f"{i + 1}쪽 한글 미인식 · OCR 또는 수동 확인 필요")
-        lines.append(text)
+                if not ready:
+                    try:
+                        api = stack.enter_context(vocab_ocr.engine())
+                    except Exception:
+                        miss.append(
+                            "OCR 엔진 또는 한·영 언어 데이터가 없어요. 서버에서 python setup_ocr.py를 실행하세요."
+                        )
+                        ocr = False
+                    ready = True
+                if ocr:
+                    try:
+                        text, checks = vocab_ocr.scan(
+                            vocab_ocr.page_image(data, page, i), api
+                        )
+                        miss.extend(f"{i + 1}쪽 · {note}" for note in checks)
+                    except Exception as ex:
+                        miss.append(f"{i + 1}쪽 OCR 처리 실패 · {type(ex).__name__}")
+                        continue
+            if not re.search("[가-힣]", text):
+                miss.append(
+                    f"{i + 1}쪽 · 한글 단어 행 없음"
+                    + ("" if ocr else " · 이미지 PDF라면 OCR을 켜세요.")
+                )
+            lines.append(text)
     return "\n".join(lines), miss
