@@ -40,24 +40,28 @@ class Advice(BaseModel):
     reason: str = Field(min_length=1)
 
 
-def generate(settings, exclude):
+def generate(settings, exclude, progress=None):
     if llm.local():
         words = []
         seen = set(exclude)
-        for _ in range((settings["count"] + 7) // 8 + 2):
-            n = min(settings["count"] - len(words), 8)
+        for attempt in range((settings["count"] + 7) // 8 + 3):
+            n = min(settings["count"] - len(words), 3 if attempt == 0 else 8)
             if n <= 0:
                 break
+            if progress:
+                progress("새 단어 생성 중", words)
             batch = llm.ask(
                 Deck,
-                f"Generate exactly {n} distinct English vocabulary items on the selected topic. en: English word or phrase, ko: concise accurate Korean translation in Hangul, no examples. Respect level, word class and preferences. Avoid excluded words.",
+                f"Generate exactly {n} distinct English vocabulary items on the selected topic. en: English vocabulary headword (one word unless an idiom or compound noun is requested), ko: concise dictionary meaning in natural Korean Hangul in this topic, no full sentences or examples. Respect level, word class and preferences. Avoid excluded words.",
                 dict(settings, count=n, exclude=sorted(seen)[-120:]),
                 0.65,
             )
+            if progress:
+                progress("한국어 뜻 검토 중", words)
             checked = llm.ask(
                 Deck,
-                "Review each proposed English-Korean word pair as a bilingual dictionary editor. Preserve English words, correct mistranslations with the Korean meaning for this context, remove off-topic or wrong word-class items. No new entries. Return all valid pairs.",
-                [settings, batch["words"]],
+                "Review each proposed English-Korean word pair as a bilingual dictionary editor. Preserve English words, correct mistranslations with the natural Korean dictionary meaning for this specific topic, remove off-topic or wrong word-class items. No new entries. Return all valid pairs.",
+                [dict(settings, count=len(batch["words"])), batch["words"]],
                 0.05,
             )
             proposed = {norm(pair["en"]) for pair in batch["words"]}
@@ -75,6 +79,10 @@ def generate(settings, exclude):
                 ):
                     words.append(row(en, ko))
                     seen.add(norm(en))
+                    if len(words) == settings["count"]:
+                        break
+            if progress:
+                progress("검토 완료", words)
         if not words:
             raise ValueError("조건에 맞는 단어를 얻지 못했어요. 다시 생성해 주세요.")
         return words[: settings["count"]]

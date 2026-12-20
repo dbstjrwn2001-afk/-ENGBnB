@@ -152,7 +152,7 @@ st.caption(
     f"ENGBnB   /   {P['level']}   /   "
     + (
         vocab_ui.llm.label()
-        if i in (2, 14)
+        if i in (2, 4, 14)
         else "AI 모드"
         if coach.live()
         else "데모 모드 · 실제 AI 분석 없음"
@@ -171,10 +171,7 @@ def coach_event(e):
             safe(coach.process, db, e)
 
 
-def display(x):
-    st.write(x["original"])
-    if x["original"] != x["corrected"]:
-        st.success("교정 · " + x["corrected"])
+def show_words(x):
     colors = {
         "S": "#dbeaff",
         "V": "#ffdce2",
@@ -189,6 +186,13 @@ def display(x):
             for w in x["words"]
         )
     )
+
+
+def display(x):
+    st.write(x["original"])
+    if x["original"] != x["corrected"]:
+        st.success("교정 · " + x["corrected"])
+    show_words(x)
     st.caption(" · ".join([x["form"], x["tense"], x["translation"]]))
     st.write(x["topic"], " · ", x["reason"])
     if x["suggestion"]:
@@ -313,7 +317,12 @@ if i in [0, 10]:
     if i == 0:
         vocab_ui.render(db, i, P)
     if i == 10:
-        st.write("쉐도잉 횟수", sum(e["kind"] == "듣기" for e in E))
+        st.write("쉐도잉 연습 완료", sum(e["kind"] == "듣기" for e in E))
+        attempts = [e for e in E if e["kind"] == "따라 읽기"]
+        if attempts:
+            st.write(
+                f"따라 읽기 통과 {sum(e['passed'] for e in attempts)} / {len(attempts)}회"
+            )
         st.write(
             "누적 오답", {t: v.count(False) for t, v in scores.items() if False in v}
         )
@@ -382,10 +391,15 @@ elif i == 3:
         )
     )
 elif i == 4:
-    inputs()
-    text = st.text_input("영어 문장", "I go home yesterday.")
-    if button("구조 분석", primary=True) and text.strip():
-        report(safe(coach.analyze, text, P))
+    if vocab_ui.llm.enabled():
+        import sentence_ai
+
+        sentence_ai.render(P["level"], show_words)
+    else:
+        inputs()
+        text = st.text_input("영어 문장", "I go home yesterday.")
+        if button("구조 분석", primary=True) and text.strip():
+            report(safe(coach.analyze, text, P))
 elif i == 5:
     inputs()
     t = st.selectbox("연습 개념", TOP, index=TOP.index(next_t))
@@ -496,6 +510,7 @@ elif i == 7:
     n = st.selectbox(
         "재생 범위",
         range(len(rows) + 1),
+        index=1 if rows else 0,
         format_func=lambda n: f"{n}번째 문장" if n else "전체 연속 재생",
     )
     if n:
@@ -523,12 +538,11 @@ elif i == 7:
     stopBtn.onclick=()=>{seq++;speechSynthesis.cancel();msg.textContent=''};play.onclick=()=>{if(!window.speechSynthesis){msg.textContent='미지원 브라우저';return}stopBtn.click();speak(0,seq)};window.onpagehide=()=>stopBtn.click()</script>""",
         height=95,
     )
-    audio = st.audio_input("따라 말하기")
-    if audio:
-        st.audio(audio)
-    if button("연습 완료 기록", primary=True):
-        save("듣기", title=names[k], track=k, part=n, recorded=bool(audio))
-        st.success("연습 이력을 저장했어요. 녹음은 세션에서만 재생됩니다.")
+    import shadowing
+
+    shadowing.render(
+        " ".join(row["corrected"] for row in rows), k, names[k], n, E, save, show
+    )
 elif i == 8:
     category = st.selectbox("개념", ["전체"] + list(grammar.UNITS))
     typ = st.selectbox(

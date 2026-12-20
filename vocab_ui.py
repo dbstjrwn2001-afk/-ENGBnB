@@ -259,7 +259,100 @@ def import_file(db, lib):
     review(db, 3, lib)
 
 
+from concurrent.futures import ThreadPoolExecutor, wait
+from time import monotonic
+import httpx
+
+
+@st.cache_resource
+def generation_pool():
+    return ThreadPoolExecutor(max_workers=2, thread_name_prefix="wordbook")
+
+
+def start_generation(settings, known):
+    job = dict(
+        settings=settings, known=known, started=monotonic(), state=("생성 대기 중", [])
+    )
+
+    def update(stage, words):
+        job["state"] = (stage, words.copy())
+
+    job["task"] = generation_pool().submit(ai.generate, settings, known, update)
+    s.deck_job = job
+    st.rerun()
+
+
+def show_generation():
+    job = s.deck_job
+    settings = job["settings"]
+    task = job["task"]
+    count = settings["count"]
+    st.subheader(settings["topic"] + " · AI 단어장")
+    st.caption(
+        "이 탭에서 다른 메뉴를 이용해도 생성은 계속돼요. 단어 학습으로 돌아오면 결과를 볼 수 있어요."
+    )
+    bar = st.empty()
+    partial = st.empty()
+    displayed = 0
+    while not task.done():
+        stage, words = job["state"]
+        elapsed = int(monotonic() - job["started"])
+        bar.progress(
+            len(words) / count, text=f"{stage} · {len(words)}/{count}개 · {elapsed}초"
+        )
+        if len(words) > displayed:
+            partial.table([{"영단어": w["en"], "한국어 뜻": w["ko"]} for w in words])
+            displayed = len(words)
+        wait([task], timeout=1)
+    issue = ""
+    try:
+        words = task.result()
+    except Exception as ex:
+        words = job["state"][1]
+        if isinstance(ex, httpx.TimeoutException):
+            issue = "AI 응답 시간이 초과됐어요. 잠시 후 다시 시도하세요."
+        elif isinstance(ex, httpx.ConnectError):
+            issue = "AI 서버에 연결되지 않아요. 서버 실행 상태를 확인하세요."
+        else:
+            issue = "생성 결과를 확인할 수 없어요. 단어 수를 줄이거나 중복 단어 허용을 선택해 다시 시도하세요."
+    s.pop("deck_job", None)
+    s.category_choice = settings["category"]
+    if not words:
+        s.deck_error = (
+            issue or "조건에 맞는 단어를 얻지 못했어요. 설정을 바꿔 다시 시도하세요."
+        )
+        s.retry_deck = job["settings"], job["known"]
+        st.rerun()
+    s.pop("retry_deck", None)
+    s.pop("deck_error", None)
+    s.deck_summary = (len(words), count, issue)
+    launch_editor(
+        2, words, settings["category"], settings["topic"], exclude=job["known"]
+    )
+
+
 def generate(db, lib):
+    if "deck_job" in s:
+        show_generation()
+        return
+    if "draft2" in s:
+        actual, count, issue = s.get(
+            "deck_summary", (len(s.draft2["words"]), len(s.draft2["words"]), "")
+        )
+        if actual < count:
+            st.warning(f"{count}개 중 {actual}개 검토 완료. " + issue)
+        else:
+            st.success(f"{s.draft2['name']} · 단어 {actual}개를 준비했어요.")
+        review(db, 2, lib)
+        if btn("미리보기 닫고 새로 만들기"):
+            s.pop("draft2", None)
+            s.pop("category_choice", None)
+            st.rerun()
+        return
+    if "deck_error" in s:
+        st.error(s.deck_error)
+        if btn("같은 조건으로 다시 시도"):
+            start_generation(*s.retry_deck)
     if "category_choice" not in s:
         st.subheader("어떤 영어를 배우고 싶으세요?")
         st.caption("목적에 맞춰 AI가 단어와 한국어 뜻을 준비해요.")
@@ -335,8 +428,7 @@ def generate(db, lib):
             if exclude.startswith("기존")
             else set()
         )
-        words = call(
-            ai.generate,
+        start_generation(
             dict(
                 category=cat,
                 topic=topic,
@@ -347,17 +439,6 @@ def generate(db, lib):
             ),
             known,
         )
-        launch_editor(
-            2,
-            words,
-            cat,
-            topic,
-            [f"요청 {count}개 중 유효 단어 {len(words)}개"]
-            if len(words) < count
-            else [],
-            known,
-        )
-    review(db, 2, lib)
 
 
 def choose(lib, key):
