@@ -1,3 +1,9 @@
+# 3.1 다음 단계
+
+1. 별도 Supabase 무료 프로젝트 확보 및 두 계정 이메일 인증과 원격 RLS 검증
+2. Cloudflare 및 LangSmith 합성 입력 테스트와 사용량 확인
+3. 비공개 배포 승인 후 Linux OCR·Whisper·모바일 재접속 및 서버 재시작 검증
+
 # ENGBnB 3.0 후속 개발
 
 ## 출품 전 검증

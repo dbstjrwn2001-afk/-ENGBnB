@@ -1,3 +1,7 @@
+# 3.1 인수인계
+
+git clone -b feature/engbnb-v3-cloud https://github.com/dbstjrwn2001-afk/-ENGBnB.git ENGBnB 후 새 가상 환경을 만든다. .env.example을 참고하고 실제 키와 데이터는 공유하지 않는다. main은 2.0이며 3.0 복구는 별도 디렉터리에서 git worktree add --detach ../restore-30 ead5918로 한다. 다른 프로젝트를 변경하거나 앱을 공개하지 않는다. PROJECT_STATUS.md에서 미검증 항목부터 확인한다. 아래는 종전 기록이다.
+
 # ENGBnB 3.0 팀 작업 안내
 
 ## 시작

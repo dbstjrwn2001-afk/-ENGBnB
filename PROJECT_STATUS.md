@@ -1,3 +1,34 @@
+# 3.1 브랜치 검증 기록
+
+실제 배포 전이다. Supabase는 무료 활성 2개 한도로 생성이 거절됐다. 기존 DB는 변경하지 않았다. 비공개 Streamlit 배포는 보류했다. 임시 시연은 PC 의존이다.
+
+|번호|범위|확인 결과|
+|---|---|---|
+|1|가입|모의 Auth|
+|2|이메일 인증·로그인|로그인 모의, 메일 미검증|
+|3|로그아웃·재로그인|모의 Auth|
+|4|다른 기기 기록 복원|미검증|
+|5|계정 격리|로컬 PostgreSQL RLS와 모의 Auth 통과|
+|6|영작 저장|SQLite 통과|
+|7|단어장 유지|새 프로세스에서 복원|
+|8|이미지 PDF|로컬 한영 OCR과 단어장 저장 통과|
+|9|시험·오답|로컬 통과|
+|10|Cloudflare 교정|미검증|
+|11|Cloudflare 출제|미검증|
+|12|Deep Agents|실제 SDK와 로컬 Qwen3 통과, Cloudflare 전송 모의|
+|13|문법·단어 통합|실제 로컬 모델 통과|
+|14|거절 기록|새 프로세스 복원 통과|
+|15|재시작|로컬 Python 재실행 통과, 클라우드 미검증|
+|16|요청 한도|PostgreSQL 51회차 차단, HTTP 429 모의|
+|17|쉐도잉|실제 로컬 Whisper 일치·불일치 통과|
+|18|LangSmith|원격 미확인|
+|19|모바일|임시 링크 HTTPS 응답 확인, 실기기 미검증|
+|20|PC 없이 접속|미구축|
+
+회귀 통과 스크립트는 check_agent_ui.py, check_agent3.py, check_writing.py, check.py, check_vocab_ui.py, check_grammar.py, check_vocab.py, check_sdk.py, scenarios.py, check_shadowing.py 및 실제 모델용 check_v3_live.py, check_v2_live.py, check_v2_ui_live.py, check_learning_live.py다. 일부 실제 모델 검사는 수정 중 병행했다. 추가 검사는 check_rls.mjs, check_scan.py, check_reopen.py, check_cloud.py다. check_provider_live.py는 키가 없어 실행을 건너뛰었다.
+
+아래는 3.0 이전 기록이다.
+
 # ENGBnB 3.0 구현 현황
 
 ## 3.0 개발 브랜치

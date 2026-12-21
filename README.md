@@ -1,3 +1,9 @@
+# ENGBnB 3.1
+
+feature/engbnb-v3-cloud는 3.0 ead5918 기반이다. 아래 기존 설치 절차에서 로컬은 app.py를 사용한다. 외부 AI는 AI_PROVIDER로 명시한다. 배포는 별도 승인 전까지 보류한다.
+
+[진행 현황](PROJECT_STATUS.md) · [배포](DEPLOYMENT.md) · [DB](SUPABASE_SETUP.md) · [AI](AI_PROVIDER.md) · [비용](CLOUD_COST.md) · [보안](SECURITY.md)
+
 # ENGBnB 3.0 Personal Learning Agent
 
 ## 3.0 시작하기

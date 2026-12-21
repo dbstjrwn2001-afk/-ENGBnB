@@ -1,3 +1,7 @@
+# 3.1 시연
+
+로컬 AI에서 여행 영어를 목표로 설정하고 experience를 두 번 틀린 뒤 I go to school yesterday. 와 I eat pizza last night. 를 직접 영작한다. Agent Activity에서 learning_history와 get_wrong_vocabulary를 확인하고 새 과거형 문장으로 개선을 확인한다. check_v3_live.py로 재현한다. 로컬 시연과 클라우드 검증은 구분한다.
+
 # ENGBnB 3.0 시연 안내
 
 ## 단어와 영작을 하나의 문제로 연결하는 시연
