@@ -196,12 +196,12 @@ def recommend(db, lib, b, profile, chat=None):
             d["action"] == "단어장 제안" and not d["topic"].strip()
         ):
             d.update(action="보류", reason="유효한 추천 대상 없음")
-    except Exception as ex:
+    except Exception:
         db.add(
             "failure",
             ref=key,
             book=b["book"],
-            reason=type(ex).__name__,
+            reason="추천을 생성하지 못했어요.",
             trace=trace,
             refs=refs,
         )

@@ -10,7 +10,9 @@ URL = "http://127.0.0.1:8589"
 
 def local():
     return (
-        not coach.live()
+        not coach.rt.cloud()
+        and coach.rt.provider() == "local"
+        and not coach.live()
         and os.getenv(
             "ENGBNB_LOCAL", "1" if Path(".local-llm/instruct.gguf").is_file() else "0"
         )
@@ -23,7 +25,7 @@ def enabled():
 
 
 def label():
-    return "로컬 AI · Qwen3" if local() else "OpenAI" if coach.live() else "AI 미연결"
+    return coach.rt.name() if enabled() else "AI 미연결"
 
 
 def ask(schema, instruction, data, temperature=0.45):

@@ -86,16 +86,28 @@ def compare(expected, heard):
     )
 
 
+import os
+import cloud_runtime as rt
+
+
+def available():
+    return (
+        os.getenv("WHISPER_MODEL") == "tiny.en"
+        if rt.cloud()
+        else (MODEL / "model.bin").exists()
+    )
+
+
 @lru_cache(maxsize=1)
 def recognizer():
     from faster_whisper import WhisperModel
 
     return WhisperModel(
-        str(MODEL),
+        "tiny.en" if rt.cloud() else str(MODEL),
         device="cpu",
         compute_type="int8",
-        cpu_threads=4,
-        local_files_only=True,
+        cpu_threads=2 if rt.cloud() else 4,
+        local_files_only=not rt.cloud(),
     )
 
 
@@ -144,8 +156,8 @@ def recognize(raw):
 def render(target, track, title, part, events, save, show):
     state = st.session_state
     ref = hashlib.sha256(f"{track}:{part}:{target}".encode()).hexdigest()
-    available = (MODEL / "model.bin").exists()
-    enabled = available and st.toggle("따라 읽기 자동 확인", True)
+    can_check = available()
+    enabled = can_check and st.toggle("따라 읽기 자동 확인", True)
     if enabled:
         st.caption(
             "녹음을 멈추면 서버에서 영어를 인식해요. 단어 일치율 80% 이상이면 통과합니다. 발음 점수는 아니에요."
@@ -153,9 +165,9 @@ def render(target, track, title, part, events, save, show):
         st.caption(
             "듣기를 멈춘 뒤 선택한 범위를 읽어 주세요. 녹음과 인식 문장은 학습 기록에 저장하지 않아요."
         )
-    elif not available:
+    elif not can_check:
         st.caption(
-            "녹음과 다시 듣기를 사용할 수 있어요. 자동 확인에는 setup_speech.py로 영어 모델을 설치하세요."
+            "녹음과 다시 듣기를 사용할 수 있어요. 현재 자동 확인용 모델이 설정되지 않았어요."
         )
     audio = st.audio_input("따라 말하기", sample_rate=16000, key="mic" + ref)
     if audio:
@@ -181,6 +193,7 @@ def render(target, track, title, part, events, save, show):
                 track=track,
                 title=title,
                 part=part,
+                target=target,
                 score=result["score"],
                 passed=result["passed"],
             )
@@ -212,5 +225,12 @@ def render(target, track, title, part, events, save, show):
             f"이 범위 · {len(attempts)}회 도전 · 최고 {max(e['score'] for e in attempts)}% · 통과 {sum(e['passed'] for e in attempts)}회"
         )
     if st.button("연습 완료 기록", type="primary", width="stretch"):
-        save("듣기", title=title, track=track, part=part, recorded=bool(audio))
+        save(
+            "듣기",
+            title=title,
+            track=track,
+            part=part,
+            target=target,
+            recorded=bool(audio),
+        )
         st.success("연습 이력을 저장했어요. 녹음은 세션에서만 재생됩니다.")

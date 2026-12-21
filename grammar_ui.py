@@ -13,7 +13,9 @@ def ask(fn, *args):
         st.error(
             str(ex)
             if type(ex) is ValueError and "검증" in str(ex)
-            else f"AI 요청 실패 · {type(ex).__name__}. 로컬 모델 서버나 API 연결을 확인하세요."
+            else s.get("api_status", {}).get(
+                "error", "AI 요청 실패 · 모델 연결을 확인하세요."
+            )
         )
         st.stop()
 
@@ -131,7 +133,7 @@ def exam(save, coach_event):
     n = b.number_input("문제 개수", 1, 30, min(30, max(1, len(chosen))))
     modes = st.multiselect("문제 유형", g.MODES, default=["빈칸 채우기"])
     if not llm.enabled():
-        st.info("새 문제 생성에는 로컬 모델 또는 OpenAI 연결이 필요해요.")
+        st.info("새 문제 생성에는 로컬 모델 또는 클라우드 AI 연결이 필요해요.")
     if st.button("새 AI 문법 시험 생성", type="primary", disabled=not llm.enabled()):
         if not chosen or not modes or n < max(len(chosen), len(modes)):
             st.warning(

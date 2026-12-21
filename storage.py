@@ -135,7 +135,7 @@ def state(events):
         if "ok" in e:
             scores.setdefault(e["topic"], []).append(e["ok"])
             if k == "재풀이":
-                errors[e["ref"]].append(e)
+                errors.setdefault(e["ref"], []).append(e)
             elif not e["ok"]:
                 errors[e["id"]] = [e]
     return profile, plan, scores, errors, stories, decisions

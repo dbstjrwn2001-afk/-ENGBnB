@@ -28,40 +28,35 @@ def safe(fn, *args, **kwargs):
         st.error(
             "데모에서는 아래 예문만 분석할 수 있어요."
             if str(ex) == "demo"
-            else f"요청을 완료하지 못했어요. 설정과 연결을 확인해 주세요. ({type(ex).__name__})"
+            else s.get("api_status", {}).get(
+                "error", "요청을 완료하지 못했어요. 설정과 연결을 확인해 주세요."
+            )
         )
         st.stop()
 
 
 url, key = os.getenv("SUPABASE_URL"), os.getenv("SUPABASE_ANON_KEY")
-if url or key:
-    if not (url and key):
-        st.error("Supabase 설정 두 항목을 모두 입력하세요.")
-        st.stop()
-    from supabase import create_client
+import accounts
+import cloud_runtime as rt
 
-    if "client" not in s:
-        st.title("ENGBnB")
-        with st.form("login"):
-            email = st.text_input("이메일")
-            password = st.text_input("비밀번호", type="password")
-            login = st.form_submit_button("로그인", type="primary")
-            signup = st.form_submit_button("회원가입")
-        if login or signup:
-            client = safe(create_client, url, key)
-            auth = safe(
-                client.auth.sign_up if signup else client.auth.sign_in_with_password,
-                {"email": email, "password": password},
-            )
-            if auth.session:
-                s.client = client
-                st.rerun()
-            st.info("이메일 인증 후 로그인하세요.")
-        st.stop()
-    db = Store(None, s.client)
+if url or key or rt.cloud():
+    db = accounts.connect(url, key)
 else:
     db = Store(s.setdefault("owner", uid()))
-E = safe(db.read)
+status = s.setdefault("api_status", {})
+rt.bind(db.client, status)
+if status.get("date") == rt.today() and status.get("error"):
+    st.warning(status["error"])
+try:
+    E = db.read()
+except Exception:
+    st.error(
+        "학습 기록을 불러오지 못해 저장을 중단했어요. 연결을 확인하고 다시 시도하세요."
+    )
+    st.button("다시 연결")
+    if url and st.button("로그아웃"):
+        accounts.logout()
+    st.stop()
 P, plan, scores, errors, stories, choices = state(E)
 logs = [e for e in E if e["kind"] == "코치"]
 tries = [e for e in E if "ok" in e]
@@ -164,13 +159,21 @@ with st.sidebar:
         ("Supabase" if url else "SQLite · 세션 데모") + "  /  " + vocab_ui.llm.label()
     )
 st.caption(
-    f"ENGBnB 3.0   /   설정 {P['level']}   /   "
+    f"ENGBnB 3.1   /   설정 {P['level']}   /   "
     + (
         vocab_ui.llm.label()
         if vocab_ui.llm.enabled()
         else "예문 데모 · 실제 AI 분석 없음"
     )
 )
+if url and not i:
+    st.caption(
+        "내 계정에 학습 기록이 연결되어 있어요 · 다시 로그인하면 이어서 학습할 수 있어요."
+    )
+    if coach.live():
+        st.caption(
+            "교정·추천에 필요한 학습 내용은 선택한 AI 제공자에게 전달돼요. 민감한 정보는 입력하지 마세요."
+        )
 st.title(pages[i] if i else f"{P['name']}님, 오늘도 한 문장씩!")
 if logs and logs[-1]["action"] == "오류":
     st.warning("최근 코치 실행 실패 · 설정과 API 연결을 확인하세요.")
@@ -759,6 +762,8 @@ elif i == 9:
             with st.expander("판단 및 도구 기록"):
                 st.json({a: b for a, b in e.items() if a != "exercise"})
 elif i == 11:
+    if url:
+        accounts.account_info(url, key)
     if button("선택 진단 풀기"):
         go_to(1)
     with st.form("profile"):
@@ -797,7 +802,7 @@ elif i == 11:
             go_to(9)
     if button("로그아웃" if url else "새 데모 세션 시작"):
         if url:
-            safe(s.client.auth.sign_out)
+            accounts.logout()
         s.clear()
         st.rerun()
 

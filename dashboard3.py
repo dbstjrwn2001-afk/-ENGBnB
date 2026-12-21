@@ -261,6 +261,9 @@ def activity(events):
         value = st.text_input("실행 기록 암호", type="password")
         if not hmac.compare_digest(value.encode(), secret.encode()):
             return
+        import cloud_runtime
+
+        cloud_runtime.diagnostics()
         for d in reversed(events):
             if d["kind"] != "개인 코치":
                 continue

@@ -7,3 +7,12 @@ __pycache__/
 .pytest_cache/
 .local-llm/
 .showcase/
+
+supabase/.temp/
+*.pdf
+*.wav
+*.gguf
+*.sqlite*
+*.bundle
+.env.*
+!.env.example

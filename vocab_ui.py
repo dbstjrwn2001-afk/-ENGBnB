@@ -46,12 +46,14 @@ def call(fn, *a, **kw):
     except ValueError as ex:
         st.warning(
             str(ex)
-            if not coach.live() and len(str(ex)) < 200
+            if not coach.rt.cloud() and not coach.live() and len(str(ex)) < 200
             else "입력값이나 파일 형식을 확인하세요."
         )
-    except Exception as ex:
+    except Exception:
         st.error(
-            f"처리 실패 · {type(ex).__name__} · 파일, API 설정 또는 연결을 확인하세요."
+            s.get("api_status", {}).get(
+                "error", "파일, AI 설정 또는 저장 연결을 확인하세요."
+            )
         )
     st.stop()
 
@@ -288,7 +290,11 @@ def start_generation(settings, known):
     def update(stage, words):
         job["state"] = (stage, words.copy())
 
-    job["task"] = generation_pool().submit(ai.generate, settings, known, update)
+    from contextvars import copy_context
+
+    job["task"] = generation_pool().submit(
+        copy_context().run, ai.generate, settings, known, update
+    )
     s.deck_job = job
     st.rerun()
 
@@ -415,7 +421,7 @@ def generate(db, lib):
     suggested = s.get("suggested", "")
     st.caption(llm.label())
     if not llm.enabled():
-        st.info("로컬 모델을 실행하거나 OPENAI_API_KEY를 설정해 주세요.")
+        st.info("로컬 모델을 실행하거나 클라우드 AI 연결를 설정해 주세요.")
     topics = ai.CATEGORIES[cat]
     topic = (
         st.selectbox("세부 학습 주제", [x.replace("_", " ") for x in topics.split()])
@@ -591,7 +597,7 @@ def advice(db, lib, b, profile, events):
     with st.expander("Deep Agents · 개인 복습 추천"):
         if not coach.live():
             st.caption(
-                "추천에는 OPENAI_API_KEY가 필요해요. 일반 시험은 키 없이 이용할 수 있어요."
+                "추천에는 클라우드 AI 연결가 필요해요. 일반 시험은 키 없이 이용할 수 있어요."
             )
         if st.button(
             "학습 이력 분석 요청", key="agent" + bid, disabled=not coach.live()
@@ -700,7 +706,7 @@ def configure(lib):
         st.caption(
             "등록 답안 불일치만 AI가 검토해요."
             if use_ai
-            else "허용 답안과 앞뒤 공백·대소문자만 정규화해요. AI 채점은 로컬 또는 OpenAI 연결이 필요해요."
+            else "허용 답안과 앞뒤 공백·대소문자만 정규화해요. AI 채점은 로컬 또는 클라우드 AI 연결이 필요해요."
         )
     else:
         st.caption(

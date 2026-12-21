@@ -6,3 +6,4 @@ backgroundColor="#ffffff"
 secondaryBackgroundColor="#f6f7fa"
 [client]
 toolbarMode="minimal"
+showErrorDetails="none"

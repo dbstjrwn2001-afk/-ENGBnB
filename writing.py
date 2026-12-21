@@ -234,8 +234,11 @@ def evaluate(db, event, force=False):
                             + " "
                             + d["lesson"],
                         )
-            except Exception as ex:
-                d = dict(action="error", reason="추천 생성 실패 · " + type(ex).__name__)
+            except Exception:
+                d = dict(
+                    action="error",
+                    reason="추천 생성 실패 · AI 연결 및 사용량을 확인하세요.",
+                )
         db.add(
             "개인 코치",
             key=key,

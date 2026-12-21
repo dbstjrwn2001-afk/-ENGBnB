@@ -200,7 +200,7 @@ def pdf_text(data, ocr=False, progress=None):
                         api = stack.enter_context(vocab_ocr.engine())
                     except Exception:
                         miss.append(
-                            "OCR 엔진 또는 한·영 언어 데이터가 없어요. 서버에서 python setup_ocr.py를 실행하세요."
+                            "OCR 엔진 또는 한·영 언어 데이터가 없어요. 설치를 확인해 주세요."
                         )
                         ocr = False
                     ready = True
@@ -210,8 +210,10 @@ def pdf_text(data, ocr=False, progress=None):
                             vocab_ocr.page_image(data, page, i), api
                         )
                         miss.extend(f"{i + 1}쪽 · {note}" for note in checks)
-                    except Exception as ex:
-                        miss.append(f"{i + 1}쪽 OCR 처리 실패 · {type(ex).__name__}")
+                    except Exception:
+                        miss.append(
+                            f"{i + 1}쪽 OCR 처리 실패 · 해당 페이지를 확인하세요."
+                        )
                         continue
             if not re.search("[가-힣]", text):
                 miss.append(
