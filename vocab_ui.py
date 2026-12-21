@@ -787,7 +787,7 @@ def repeat(b, words, mode, timing, ai):
     nav(4)
 
 
-def results(db, lib):
+def results(db, lib, store):
     if not lib.tests:
         st.info("아직 제출한 시험이 없어요.")
         return
@@ -836,11 +836,16 @@ def results(db, lib):
                         if status != x["status"] and btn(
                             status + "으로 변경", key + str(idx) + status
                         ):
-                            call(db.add, "correct", test=key, idx=idx, status=status)
+                            saved = call(
+                                db.add, "correct", test=key, idx=idx, status=status
+                            )
+                            import writing
+
+                            call(writing.on_event, store, saved)
                             st.rerun()
 
 
-def notebook(db, lib):
+def notebook(db, lib, store):
     b = choose(lib, "notebook")
     bid = b["book"]
     state = st.radio("복습 상태", ["전체", "미완료", "완료"], horizontal=True)
@@ -861,7 +866,12 @@ def notebook(db, lib):
             for label, x in [("최초", errors[0]), ("최근", errors[-1])]:
                 st.write(label, x["time"][:16], x["response"])
             if btn("미완료로 변경" if done else "복습 완료", "done" + wid):
-                call(db.add, "flag", word=wid, value="미완료" if done else "완료")
+                saved = call(
+                    db.add, "flag", word=wid, value="미완료" if done else "완료"
+                )
+                import writing
+
+                call(writing.on_event, store, saved)
                 st.rerun()
             with st.expander("단어 수정 · 오답 삭제"):
                 en = st.text_input("영단어", w["en"], key="en" + wid)
@@ -881,7 +891,10 @@ def notebook(db, lib):
                     )
                     st.rerun()
                 if btn("오답노트에서 삭제", "erase" + wid):
-                    call(db.add, "flag", word=wid, value="삭제")
+                    saved = call(db.add, "flag", word=wid, value="삭제")
+                    import writing
+
+                    call(writing.on_event, store, saved)
                     st.rerun()
     if chosen:
         mode = st.selectbox(
@@ -897,7 +910,9 @@ def notebook(db, lib):
 
 def render(store, page, profile):
     try:
-        db = v.VocabularyStore(store.owner, store.client)
+        from memory3 import vocabulary
+
+        db = vocabulary(store)
         events = db.read()
     except Exception:
         st.warning(
@@ -924,9 +939,14 @@ def render(store, page, profile):
         return
     if s.get("submit_test"):
         t = s.exam
-        call(db.add, "test", key=t["id"], **{k: x for k, x in t.items() if k != "id"})
+        saved = call(
+            db.add, "test", key=t["id"], **{k: x for k, x in t.items() if k != "id"}
+        )
         s.pop("submit_test")
         s.pop("exam")
+        import writing
+
+        call(writing.on_event, store, saved)
         nav(5, show_test=t["id"])
     if page == 12:
         shelf(db, lib, profile, events)
@@ -939,6 +959,6 @@ def render(store, page, profile):
     elif page == 16:
         configure(lib)
     elif page == 17:
-        results(db, lib)
+        results(db, lib, store)
     elif page == 18:
-        notebook(db, lib)
+        notebook(db, lib, store)

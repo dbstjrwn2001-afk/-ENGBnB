@@ -1,0 +1,13 @@
+{
+  "window": 5,
+  "errors": 2,
+  "recovered": 2,
+  "review_days": 7,
+  "later_days": 1,
+  "word_errors": 2,
+  "min_samples": 3,
+  "high": 0.85,
+  "low": 0.4,
+  "repeat": 4,
+  "max_history_chars": 160
+}

@@ -1,12 +1,12 @@
-# ENGBnB 2.0 팀 작업 안내
+# ENGBnB 3.0 팀 작업 안내
 
 ## 시작
 
 - 작업 루트에 app.py와 requirements.txt가 있는지 확인한다. Python 3.12 환경을 만들고 README의 설치 절차를 따른다. Windows의 .venv와 모델 폴더는 새 PC에서 다시 만든다.
-- git status와 git log -1로 작업자 변경과 현재 브랜치를 확인한다. 기준 버전은 697a1e2이며 2.0 개발 브랜치는 feature/engbnb-v2다. 전달받은 번들이 있다면 빈 상위 폴더에서 아래와 같이 복원한다.
+- git status와 git log -1로 작업자 변경과 현재 브랜치를 확인한다. 기준 버전은 4bd8b19이며 3.0 개발 브랜치는 feature/engbnb-v3-agent다. 전달받은 번들이 있다면 빈 상위 폴더에서 아래와 같이 복원한다.
 
 ```powershell
-git clone -b feature/engbnb-v2 ./engbnb-v2.bundle ENGBnB
+git clone -b feature/engbnb-v3-agent ./engbnb-v3.bundle ENGBnB
 Set-Location ENGBnB
 git remote set-url origin https://github.com/dbstjrwn2001-afk/-ENGBnB.git
 git fetch origin
@@ -21,6 +21,12 @@ git fetch origin
 - storage.py는 SQLite 또는 Supabase eng_events를 사용한다. 기존 state는 최상위 ok를 연습 채점으로 해석하므로 맞춤 복습은 passed를 쓴다. schema.sql은 새 프로젝트용이다. 기존 테이블을 다시 만들거나 사용자 데이터를 초기화하지 않는다.
 - 단어장 관련 저장소와 SQL은 vocab.py 및 기존 README를 확인한다. 파일에 없는 단어를 추정하지 않는다. 쉐도잉 통과는 기존 Whisper 판정을 유지한다.
 - 개인 자료, DB, 접속 키, 추적 로그, 로컬 모델, 음성은 Git에 포함하지 않는다. 공개 배포나 공유 앱 재시작은 개발 브랜치 작업과 별도로 진행한다.
+
+## 3.0 작업 순서
+
+- memory3.py의 통계와 agent_policy.json의 수치, agent_prompt.txt의 모델 지시, tutor.py의 도구 제한, dashboard3.py의 사용자별 화면을 함께 검토한다. 개발 전 AGENT_DESIGN.md와 MEMORY_DESIGN.md를 확인한다.
+- 2.0은 별도 폴더에서 git clone -b main ./engbnb-before-v3.bundle ENGBnB-restore 로 복원한다. 백업 DB는 프로젝트 밖에 보관하고 공유하지 않는다. 현재 DB를 덮어쓰지 않는다.
+- 작업 완료 시 check_agent3.py, check_agent_ui.py와 check_v3_live.py를 추가 실행한다. 앱은 기존 공유 서버와 다른 포트 8530에서 로컬로만 확인한다. 새 PC는 .env.example을 참고한다. 실행 기록 암호는 매 환경에서 별도로 지정한다.
 
 ## 변경 후
 

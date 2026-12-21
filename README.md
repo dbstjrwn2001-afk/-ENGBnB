@@ -1,4 +1,32 @@
-# ENGBnB 2.0
+# ENGBnB 3.0 Personal Learning Agent
+
+## 3.0 시작하기
+
+Windows PowerShell에서 Python 3.12와 Git을 준비한다. 현재 작업 브랜치는 feature/engbnb-v3-agent다. 저장소 루트에서 실행한다.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe setup_local_model.py
+.\local_model.ps1
+```
+
+두 번째 터미널에서 같은 프로젝트 폴더로 이동한다.
+
+```powershell
+$env:ENGBNB_LOCAL="1"
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.address 127.0.0.1 --server.port 8530
+```
+
+기존 설치에서는 모델 서버가 이미 실행 중이면 재시작하지 않는다. 로컬 전용 모드에서는 OPENAI_API_KEY를 비운다. 주소는 http://127.0.0.1:8530 이다. OCR과 음성 인식 모델 준비는 아래 설치 절차를 참조한다.
+
+1. 설정에서 목표, 선호 학습 방식, 추천 빈도와 코치 사용 여부를 선택한다.
+2. 단어 시험에서 반복된 미완료 오답이 있는 상태로 직접 영작을 두 번 이상 제출한다. 최근 같은 문법에서 반복 오류가 확인되면 홈에서 새 문제를 검토한다.
+3. 오늘의 추천 학습에서 원문과 새 문제를 풀고 독립 영작을 다시 제출한다. 리포트에서 복습 성공과 새 문장의 변화를 비교한다.
+4. 설정의 내 영작 기억 관리에서 평가 제외, 원문 수정, 삭제, 거절 취소를 할 수 있다. 원격 기억 삭제에 한해 v3_memory.sql을 별도로 검토한다. 자동 DB 변경은 없다.
+5. 시연 담당자가 서버 환경변수 ENGBNB_ACTIVITY_PASSWORD를 설정하면 설정 메뉴에서 해당 암호로 본인 세션의 Agent Activity를 열 수 있다. 서비스 전체 관리자 권한을 제공하지 않는다.
+
+추가 문서는 [설계](AGENT_DESIGN.md), [판단 정책](AGENT_POLICY.md), [프롬프트](AGENT_PROMPT.md), [도구](AGENT_TOOLS.md), [기억 관리](MEMORY_DESIGN.md), [검증표](AGENT_EVALUATION.md)를 참조한다. 아래에는 기존 2.0 호환 기능과 설치 방법도 포함했다.
 
 **내가 쓴 영어가 나의 교재가 된다.**
 

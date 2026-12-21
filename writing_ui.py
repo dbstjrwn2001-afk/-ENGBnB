@@ -4,7 +4,8 @@ import writing as w
 import grammar as g
 import sentence_ai
 from lessons import norm
-import json
+import memory3 as mem
+from datetime import timedelta
 
 
 def submit(db, text, source):
@@ -119,8 +120,23 @@ def retry(db, events, e, key, question=None, topic=None):
                     ),
                     a,
                 )
-        db.add(
+        if question and question.get("word") and ok:
+            import re
+
+            if not re.search(
+                r"(?<![a-z])" + re.escape(question["word"]["en"]) + r"(?![a-z])",
+                a,
+                re.I,
+            ):
+                ok = False
+                reason = "지정된 단어를 포함해서 다시 써 보세요."
+        active = next((d for d in w.latest(events) if d["topic"] == target), None)
+        if active:
+            accept(db, active)
+        record = db.add(
             "맞춤 복습",
+            strategy=active.get("strategy", "기본") if active else "기본",
+            recommendation=active["id"] if active else None,
             ref=e["id"],
             exercise=key,
             response=a,
@@ -129,6 +145,9 @@ def retry(db, events, e, key, question=None, topic=None):
             reason=reason,
             topic=target,
         )
+        w.on_event(db, record)
+        if not ok:
+            st.session_state.review_feedback = reason
         st.rerun()
     last = next(
         (
@@ -150,11 +169,32 @@ def retry(db, events, e, key, question=None, topic=None):
         st.write(last["reason"])
 
 
+def accept(db, d):
+    db.add(
+        "추천 수락",
+        key="accepted-" + d["id"],
+        ref=d["id"],
+        topic=d["topic"],
+        goal=d["goal"],
+    )
+
+
 def recommendations(db, events, go, home=False):
+    if "review_feedback" in st.session_state:
+        st.warning(st.session_state.pop("review_feedback"))
     cards = list(w.latest(events))
+    if cards and any(d.get("word") for d in cards):
+        active = {v["id"] for v in mem.candidates(mem.library(db))}
+        cards = [d for d in cards if not d.get("word") or d["word"]["id"] in active]
+    cards.sort(
+        key=lambda d: (bool(d.get("word")), len(d["mistakes"]), d["time"]), reverse=True
+    )
     entries = {e["id"]: e for e in w.writings(events)}
     states = {v["topic"]: v for v in events if v["kind"] == "개인 코치"}
     failed = [t for t, v in states.items() if v["action"] == "error"]
+    if w.state(events)[0].get("intervention") == "끄기":
+        st.caption("설정에서 영작 코치 추천을 켤 수 있어요.")
+        failed = []
     if failed:
         st.warning("추천을 생성하지 못했어요 · " + ", ".join(failed))
         if st.button("추천 다시 분석"):
@@ -174,17 +214,50 @@ def recommendations(db, events, go, home=False):
             st.caption(d["source"] + "  /  " + d["goal"])
             st.subheader(t + " 연습")
             st.write(f"최근 사용 {len(d['refs'])}회 중 {len(d['mistakes'])}회 오류")
-            st.write(d["reason"])
+            if t == "과거" and "분사" in d["reason"]:
+                st.write("과거의 일을 표현할 때 동사의 과거형을 다시 연습해 보세요.")
+            else:
+                st.write(d["reason"])
             e = entries[d["mistakes"][-1]]
-            st.text(e["original"])
+            st.text(e["original"] + " → " + e["corrected"])
+            if d.get("word"):
+                word = d["word"]
+                st.info(
+                    f"단어 오답 {word['count']}회 · {word['en']} ({word['ko']})도 함께 써 보세요."
+                )
             if home:
                 if st.button("내 문장으로 복습", type="primary"):
+                    accept(db, d)
                     go(9)
             else:
                 unit = g.UNITS[t]
                 st.write(unit["rule"])
                 st.write(unit["use"])
-                if d["action"] == "explain":
+                st.caption("이번 학습 방식 · " + d.get("strategy", "기본"))
+                if d.get("strategy") == "빈칸":
+                    st.text(
+                        "빈칸 연습 · "
+                        + unit["examples"][0][0].split("[")[0]
+                        + "___"
+                        + unit["examples"][0][0].split("]")[-1]
+                    )
+                    if st.button("빈칸 문제 풀기", key="cloze" + k):
+                        accept(db, d)
+                        go(2, topic=t)
+                    with st.expander("힌트 확인"):
+                        st.write(unit["examples"][0][0])
+                if d["action"] == "explain" or d.get("strategy") == "비교":
+                    st.table(
+                        [
+                            {
+                                "내 표현": entries[r]["original"],
+                                "교정": entries[r]["corrected"],
+                            }
+                            for r in d["mistakes"]
+                        ]
+                    )
+                    if t == "과거":
+                        st.code("과거 ● ──────── 현재 ○ ──────── 미래 ○")
                     st.text(e["original"] + " → " + e["corrected"])
                     st.write(unit["compare"])
                     st.info(unit["tip"])
@@ -202,23 +275,51 @@ def recommendations(db, events, go, home=False):
                     retry(db, events, e, "review" + e["id"] + t, topic=t)
                 with st.expander("새로운 상황으로 연습", expanded=True):
                     retry(db, events, e, k, d)
+                a, b = st.columns(2)
+                if a.button("교정문으로 쉐도잉", key="shadow" + k):
+                    accept(db, d)
+                    go(7, track=e["id"])
+                if b.button("스토리로 이어 쓰기", key="story" + k):
+                    accept(db, d)
+                    go(
+                        6,
+                        story_seed="",
+                        title=d["goal"] + " · " + t + "로 쓰는 이야기",
+                        story_hint=d["prompt"],
+                    )
                 if st.button("새 영작으로 개선 확인", key="new" + k):
                     go(4)
+            if st.button("나중에 하기", key="later" + k):
+                db.add(
+                    "나중에",
+                    ref=k,
+                    goal=d["goal"],
+                    topic=t,
+                    until=str(mem.day() + timedelta(days=mem.RULE["later_days"])),
+                )
+                st.rerun()
             if st.button("이 목표에서 추천 숨기기", key="hide" + k):
                 db.add("추천 거절", ref=k, topic=t, goal=d["goal"])
                 st.rerun()
     if not home:
-        records = [
-            e for e in events if e["kind"] in ("개인 코치", "추천 거절", "분석 보류")
-        ]
-        with st.expander("판단 및 실행 기록"):
-            st.download_button(
-                "기록 JSON 저장",
-                json.dumps(records, ensure_ascii=False, indent=2),
-                "decisions.json",
-            )
-            for r in reversed(records):
-                st.json(r, expanded=False)
+        with st.expander("추천 및 보류 내역"):
+            for r in reversed(events):
+                if r["kind"] in (
+                    "개인 코치",
+                    "분석 보류",
+                    "추천 거절",
+                    "나중에",
+                    "추천 수락",
+                ):
+                    st.caption(
+                        r["time"][:10]
+                        + " · "
+                        + r["kind"]
+                        + " · "
+                        + r.get("topic", "")
+                        + " "
+                        + r.get("reason", "")
+                    )
 
 
 def report(events):

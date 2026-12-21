@@ -6,16 +6,20 @@ from datetime import UTC
 from dotenv import load_dotenv
 
 load_dotenv()
+import os
+
+for section in ("INPUTS", "OUTPUTS", "METADATA"):
+    os.environ["LANGSMITH_HIDE_" + section] = "true"
 
 
 class Store:
     remote_table = "eng_events"
     local_table = "events"
 
-    def __init__(self, owner, client=None, path="practice.db"):
-        self.owner, self.client = owner, client
+    def __init__(self, owner, client=None, path="practice.db", connection=None):
+        self.owner, self.client, self.path = owner, client, path
         if client is None:
-            self.db = sqlite3.connect(path)
+            self.db = connection if connection is not None else sqlite3.connect(path)
             self.db.execute(
                 f"create table if not exists {self.local_table}(owner text,id text,data text,unique(owner,id))"
             )
@@ -44,6 +48,40 @@ class Store:
                 (self.owner,),
             )
         ]
+
+    def forget(self, ref):
+        """Delete one assessed memory and its derived coaching, scoped by owner/RLS."""
+        events = self.read()
+        if self.local_table != "events" or not any(
+            e["kind"] == "영작 분석" and e["id"] == ref for e in events
+        ):
+            raise ValueError("Unknown memory")
+        ids = {ref}
+        for e in events:
+            if e["kind"] == "개인 코치" and (
+                ref in e["refs"] or e.get("event_id") == ref
+            ):
+                ids.update([e["id"], "claim-" + e["id"]])
+            if e["kind"] in (
+                "평가 제외",
+                "평가 복원",
+                "추천 수락",
+                "맞춤 복습",
+                "분석 보류",
+                "추천 거절",
+                "나중에",
+            ) and (e.get("ref") in ids or e.get("recommendation") in ids):
+                ids.add(e["id"])
+        if self.client:
+            self.client.rpc("forget_writing", {"writing_id": ref}).execute()
+            if any(e["id"] == ref for e in self.read()):
+                raise RuntimeError("Memory not removed")
+        else:
+            with self.db:
+                self.db.executemany(
+                    "delete from events where owner=? and id=?",
+                    [(self.owner, k) for k in ids],
+                )
 
     def add(self, kind, key=None, **fields):
         from datetime import datetime

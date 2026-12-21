@@ -69,7 +69,10 @@ opened = [k for k, v in errors.items() if not v[-1]["ok"]]
 
 
 def save(*a, **kw):
-    return safe(db.add, *a, **kw)
+    saved = safe(db.add, *a, **kw)
+    if saved and saved["kind"] in ("문법", "재풀이", "따라 읽기"):
+        safe(w.on_event, db, saved)
+    return saved
 
 
 def pct(t):
@@ -109,6 +112,10 @@ icons = [
 ]
 import writing_ui as wu
 import writing as w
+import dashboard3 as dash
+
+if safe(w.daily, db, E):
+    E = safe(db.read)
 import vocab_ui
 import grammar_ui as gui
 import grammar as grammar
@@ -122,6 +129,9 @@ i = s.setdefault("page", 0)
 
 
 def go_to(j, **kw):
+    for hint in ("story_hint", "word_hint"):
+        if hint not in kw:
+            s.pop(hint, None)
     s.update(kw)
     s.page = j
     st.rerun()
@@ -154,7 +164,7 @@ with st.sidebar:
         ("Supabase" if url else "SQLite · 세션 데모") + "  /  " + vocab_ui.llm.label()
     )
 st.caption(
-    f"ENGBnB 2.0   /   설정 {P['level']}   /   "
+    f"ENGBnB 3.0   /   설정 {P['level']}   /   "
     + (
         vocab_ui.llm.label()
         if vocab_ui.llm.enabled()
@@ -299,10 +309,12 @@ if i in [0, 10]:
         if right.button("학습 자료 가져오기", width="stretch"):
             go_to(15)
         st.subheader("오늘의 추천 학습")
-        wu.recommendations(db, E, go_to, True)
+        safe(wu.recommendations, db, E, go_to, True)
+        dash.snapshot(db, E, go_to)
         st.caption("내 영작 수준 · " + w.level(E))
     else:
         wu.report(E)
+        dash.report(db, E)
     st.subheader("연습 문제 기록")
     for c, (label, value) in zip(
         st.columns(3),
@@ -343,7 +355,11 @@ if i in [0, 10]:
         st.info("문제를 풀면 단원별 정답률이 표시돼요.")
     st.write("추천 순서  ·  " + " → ".join(road[:6]))
     st.subheader("최근 활동")
-    for e in [v for v in E if v["kind"] not in ["코치", "접수"]][-8:][::-1]:
+    for e in [
+        v
+        for v in E
+        if v["kind"] not in ["코치", "접수", "판단 접수", "첫 접속", "개인 코치"]
+    ][-8:][::-1]:
         st.write(
             e["time"][:10],
             e["kind"],
@@ -430,7 +446,6 @@ elif i == 3:
     )
 elif i == 4:
     if vocab_ui.llm.enabled():
-
         safe(wu.form, db, E, go_to, show_words)
         if button("선택 진단 풀기"):
             go_to(1)
@@ -440,6 +455,8 @@ elif i == 4:
         if button("구조 분석", primary=True) and text.strip():
             report(safe(coach.analyze, text, P))
 elif i == 5:
+    if s.get("word_hint"):
+        st.info("다음 단어로 문장을 만들어 보세요 · " + s.word_hint)
     if not vocab_ui.llm.enabled():
         inputs()
     if "writing_topic" in s:
@@ -469,6 +486,8 @@ elif i == 5:
     else:
         practice(s.q, "영작")
 elif i == 6:
+    if s.get("story_hint"):
+        st.info("이 상황에서 시작해 보세요 · " + s.story_hint)
     if not vocab_ui.llm.enabled():
         inputs()
     if "story_seed" in s:
@@ -748,16 +767,27 @@ elif i == 11:
         levels = ["A1", "A2", "B1"]
         level = st.selectbox("수준", levels, index=levels.index(P["level"]))
         style = st.text_input("선호 학습 방식", P["style"])
+        preferences = dash.preferences(P)
         if st.form_submit_button("프로필 저장"):
             setting = save(
                 "설정",
-                profile={"name": name, "goal": goal, "level": level, "style": style},
+                profile={
+                    **preferences,
+                    "name": name,
+                    "goal": goal,
+                    "level": level,
+                    "style": style,
+                },
             )
             if vocab_ui.llm.enabled() and (
-                goal != P["goal"] or style != P["style"] or level != P["level"]
+                any(P.get(k) != v for k, v in preferences.items())
+                or goal != P["goal"]
+                or style != P["style"]
+                or level != P["level"]
             ):
                 safe(w.refresh, db, setting)
             go_to(11, notice="저장했어요.")
+    safe(dash.manage, db, E)
     if not url:
         st.caption("새 세션에서는 별도 학습 공간이 생성됩니다.")
         if not E and not coach.live() and button("해커톤 예시 불러오기"):

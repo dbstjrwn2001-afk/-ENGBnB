@@ -7,6 +7,8 @@ from grammar import UNITS
 from storage import state
 import learning_ai as llm
 import tutor
+import memory3 as mem
+from time import perf_counter
 
 
 class Analysis(Correction):
@@ -73,7 +75,16 @@ def analyze(text, p):
 
 
 def writings(events):
-    return [e for e in events if e["kind"] == "영작 분석"]
+    skip = {
+        e["ref"]: e["kind"] == "평가 제외"
+        for e in events
+        if e["kind"] in ("평가 제외", "평가 복원")
+    }
+    return [
+        dict(e, assess=False, excluded=True) if skip.get(e["id"]) else e
+        for e in events
+        if e["kind"] == "영작 분석"
+    ]
 
 
 def evidence(events):
@@ -105,13 +116,20 @@ def level(events):
 
 
 def latest(events):
-    dismissed = {e["ref"] for e in events if e["kind"] == "추천 거절"}
+    p = state(events)[0]
+    eligible = {x["id"] for x in writings(events) if x["assess"]}
     seen = set()
     for e in reversed(events):
         if e["kind"] != "개인 코치" or e["topic"] in seen:
             continue
         seen.add(e["topic"])
-        if e["action"] in ("practice", "explain") and e["id"] not in dismissed:
+        if not set(e["refs"]) <= eligible:
+            continue
+        if (
+            e["action"] in ("practice", "explain")
+            and e["goal"] == p["goal"]
+            and not mem.blocked(events, e["topic"], p)
+        ):
             yield e
 
 
@@ -119,11 +137,12 @@ def evaluate(db, event, force=False):
     events = db.read()
     p = state(events)[0]
     by = evidence(events)
+    words = None
     topics = event["errors"] + event["successes"]
     if not topics:
         topics = [""]
     for t in topics:
-        samples = by[t][-5:]
+        samples = by[t][-mem.RULE["window"] :]
         failures = [e for e, ok in samples if not ok]
         hits = [ok for _, ok in samples]
         past = [e for e in events if e["kind"] == "개인 코치" and e["topic"] == t]
@@ -131,31 +150,52 @@ def evaluate(db, event, force=False):
         reason = ""
         if not t:
             reason = "판단 가능한 문법 근거 부족"
-        elif hits[-2:] == [True, True]:
+        elif hits[-mem.RULE["recovered"] :] == [True] * mem.RULE["recovered"]:
             reason = "최근 두 번 연속 정확히 사용 · 복습 보류"
-        elif len(failures) < 2:
+        elif len(failures) < mem.RULE["errors"]:
             reason = "반복 오류 근거 부족"
         elif hits[-1] and not force:
             continue
-        elif any(
-            e["kind"] == "추천 거절" and e["topic"] == t and e["goal"] == p["goal"]
-            for e in events
-        ):
-            reason = "같은 목표에서 사용자가 거절한 추천"
+        else:
+            reason = mem.blocked(events, t, p)
+            if (
+                not reason
+                and event.get("kind") not in ("설정", "추천 재요청")
+                and p.get("frequency") == "하루 한 번"
+                and any(
+                    v["kind"] == "개인 코치"
+                    and v["action"] in ("practice", "explain")
+                    and mem.day(v["time"]) == mem.day()
+                    for v in db.read()
+                )
+            ):
+                continue
+        started = perf_counter()
         key = "coach2-" + event["id"] + "-" + t
         trace = []
         context = dict(
             event=event["id"],
             topic=t,
-            goal=p["goal"],
-            style=p["style"],
+            goal=p["goal"][:100],
+            style=p["style"][:80],
             level=level(events),
-            history=[(e["original"], e["corrected"], ok) for e, ok in samples],
+            history=[
+                (
+                    e["original"][: mem.RULE["max_history_chars"]],
+                    e["corrected"][: mem.RULE["max_history_chars"]],
+                    ok,
+                )
+                for e, ok in samples
+            ],
+            **mem.context_for(events, t, p),
             mastery={
-                k: [sum(ok for _, ok in rows), len(rows)] for k, rows in by.items()
+                k: [sum(ok for _, ok in rows), len(rows)]
+                for k, rows in list(by.items())[-12:]
             },
             change_style=bool(
-                last and last["action"] in ("practice", "explain") and not force
+                last
+                and last["action"] in ("practice", "explain")
+                and (not force or event.get("kind") in ("맞춤 복습", "문법", "재풀이"))
             ),
         )
         if context["change_style"]:
@@ -164,10 +204,18 @@ def evaluate(db, event, force=False):
             context["style"] = "기존 설명과 다른 방식으로 오답과 정답을 대조"
         if not db.add("판단 접수", key="claim-" + key):
             continue
+        word = None
         if reason:
             d = dict(action="wait", reason=reason)
         else:
             try:
+                if words is None:
+                    words = mem.candidates(mem.library(db))
+                word = words[0] if words else None
+                if word:
+                    context["wrong_word"] = {k: word[k] for k in ("en", "ko", "count")}
+                    context["combined_practice"] = True
+                context["strategy"] = mem.stage(context)
                 d = tutor.decide(context, trace)
                 if d["action"] != "wait":
                     if norm(d["answer"]) in {
@@ -196,6 +244,12 @@ def evaluate(db, event, force=False):
             style=context["style"],
             source="Deep Agents · " + llm.label() if not reason else "사전 검사",
             tools=trace,
+            trigger=event.get("kind", "영작 분석"),
+            event_id=event["id"],
+            duration_ms=round((perf_counter() - started) * 1000),
+            strategy=context.get("strategy", "기본"),
+            word=word,
+            model=llm.label() if not reason else None,
             refs=[e["id"] for e, _ in samples],
             mistakes=[e["id"] for e in failures],
             **d,
@@ -240,7 +294,11 @@ def submit(db, text, source):
 
 def refresh(db, event):
     by = evidence(db.read())
-    topics = [t for t, rows in by.items() if sum(not x[1] for x in rows[-5:]) >= 2]
+    topics = [
+        t
+        for t, rows in by.items()
+        if sum(not x[1] for x in rows[-mem.RULE["window"] :]) >= mem.RULE["errors"]
+    ]
     if topics:
         evaluate(db, dict(event, errors=topics, successes=[]), True)
 
@@ -264,3 +322,73 @@ def story(db, body):
         sentences=rows,
         correct=all(norm(x["original"]) == norm(x["corrected"]) for x in rows),
     )
+
+
+def on_event(db, event, now=None):
+    """Recompute only a relevant candidate, once per immutable learning event."""
+    if not event:
+        return
+    events = db.read()
+    p = state(events)[0]
+    if not llm.enabled() or p.get("intervention") == "끄기":
+        return
+    today = now or mem.day()
+    by = evidence(events)
+    stats = mem.progress(events, by)
+    kind = event["kind"]
+    weak = [
+        t
+        for t, r in stats.items()
+        if r["weak"] and not mem.blocked(events, t, p, today)
+    ]
+    if not weak:
+        return
+    selected = None
+    if kind == "첫 접속":
+        for t in weak:
+            if stats[t]["due"] <= str(today):
+                prior = mem.facts(events, t)
+                if any(
+                    e.get("trigger") == kind
+                    and str(mem.day(e["time"])) >= stats[t]["due"]
+                    for e in prior
+                ):
+                    continue
+                selected = t
+                break
+    elif kind in ("test", "correct", "flag", "delete"):
+        choices = mem.candidates(mem.library(db))
+        for t in weak:
+            prev = mem.facts(events, t)
+            old = prev[-1].get("word") if prev else None
+            if (choices and (not old or old["tests"] != choices[0]["tests"])) or (
+                not choices and old
+            ):
+                selected = t
+                break
+    elif kind in ("문법", "재풀이", "맞춤 복습"):
+        t = event["topic"]
+        if t in weak and not event.get("passed", event.get("ok")):
+            selected = t
+    elif kind == "따라 읽기" and not event["passed"]:
+        row = next(
+            (e for e in writings(events) if e["id"] == event["track"] and e["assess"]),
+            None,
+        )
+        if row:
+            selected = next((t for t in row["errors"] if t in weak), None)
+    if selected:
+        evaluate(db, dict(event, errors=[selected], successes=[]), True)
+
+
+def daily(db, events, now=None):
+    today = now or mem.day()
+    if not writings(events):
+        return
+    key = "daily-" + str(today)
+    if not any(e["id"] == key for e in events) and llm.enabled():
+        event = db.add("첫 접속", key=key)
+        if event:
+            on_event(db, event, today)
+        return True
+    return False
